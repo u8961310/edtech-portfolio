@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>陳冠廷（蛋糕）· 國小資訊教師作品集</title>
-    <meta name="description" content="國小資訊教師作品集：遊戲化互動教材、教學理念與 AI 協作開發紀錄。">
+    <title>陳冠廷（蛋糕）· 資訊教育作品集</title>
+    <meta name="description" content="資訊教育作品集：遊戲化互動教材、教學理念與 AI 協作開發紀錄。">
     <!-- 分享預覽（FB／LINE 讀 og:*）；封面圖重產：tools/og/render_og.py -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:site_name" content="資訊教育互動教材地圖">
-    <meta property="og:title" content="陳冠廷（蛋糕）· 國小資訊教師作品集">
+    <meta property="og:title" content="陳冠廷（蛋糕）· 資訊教育作品集">
     <meta property="og:description" content="遊戲化互動教材、教學理念與 AI 協作開發紀錄。學生端教材免費、免登入。">
     <meta property="og:url" content="https://u8961310.github.io/edtech-portfolio/portfolio.html">
     <meta property="og:image" content="https://u8961310.github.io/edtech-portfolio/assets/og/og-cover.jpg">
@@ -39,7 +39,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1120px;
             margin: 0 auto;
             padding: 0 24px;
         }
@@ -55,7 +55,7 @@
             padding: 12px 0;
         }
         .topnav .nav-inner {
-            max-width: 900px;
+            max-width: 1120px;
             margin: 0 auto;
             padding: 0 24px;
             display: flex;
@@ -152,6 +152,124 @@
             margin: 0 0 12px 0;
         }
 
+        /* ===== 中文排版（2026-12-02）：標點擠壓、不讓標點落行首、片語不拆行 ===== */
+        body { text-spacing-trim: trim-start; text-autospace: normal; line-break: strict; }
+        p, li, figcaption { text-wrap: pretty; }
+        .prose-zh { line-height: 1.95; letter-spacing: 0.03em; word-break: keep-all; }
+        .prose-zh p { font-size: 16.5px !important; margin: 0 0 14px 0 !important; }
+        @media (min-width: 768px) {
+            .prose-zh { text-align: justify; text-justify: inter-character; }
+        }
+
+        /* 全頁描述文字比照：字距微開、行距放寬（中文方塊字需要比英文更多呼吸空間） */
+        .hero .tagline,
+        section.block p,
+        .proj-goal,
+        .phi-item p,
+        .stack-detail {
+            letter-spacing: 0.02em;
+            line-height: 1.85 !important;
+        }
+        h1, h2, h3 { letter-spacing: 0.03em; }
+        /* 長段落（關於我等直屬段落）寬螢幕兩端對齊，手機靠左避免字距被撐開 */
+        @media (min-width: 768px) {
+            section.block > p:not(.section-sub),
+            .proj-goal,
+            .phi-item p {
+                text-align: justify;
+                text-justify: inter-character;
+            }
+        }
+
+        /* 手機導覽列：品牌名縮短、按鈕不換行，避免把標題擠成兩行 */
+        @media (max-width: 560px) {
+            .topnav .brand { font-size: 14px; white-space: nowrap; }
+            .topnav .brand .brand-sub { display: none; }
+            .topnav .back-link { white-space: nowrap; padding: 6px 10px; font-size: 12px; }
+            .topnav .nav-inner { gap: 8px; }
+        }
+
+        /* ===== 教學理念卡：左文字＋聯絡，右三個數字 ===== */
+        .phi-card {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 8px;
+        }
+        @media (min-width: 860px) {
+            .phi-card { grid-template-columns: 1.35fr 1fr; gap: 40px; padding: 32px; }
+            .phi-card .phi-stats-col { border-left: 2px dashed var(--border); padding-left: 40px; }
+        }
+        .phi-text { display: flex; flex-direction: column; }
+        .phi-contact {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .phi-contact strong { display: block; color: var(--primary); font-size: 15px; }
+        .phi-contact span { color: var(--text-muted); font-size: 14px; }
+        .mail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-dark);
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25);
+            transition: transform .2s, box-shadow .2s, background .2s;
+        }
+        .mail-btn:hover { background: var(--primary); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(120, 53, 15, 0.3); }
+        .phi-stats-col { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+        .phi-stats-col .free-note { color: var(--text-muted) !important; font-size: 14px !important; margin: 0 0 4px 0 !important; }
+        .stat-tile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--bg-soft);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            transition: transform .3s, box-shadow .3s;
+        }
+        .stat-tile:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(180, 83, 9, 0.18); }
+        .stat-icon {
+            width: 48px; height: 48px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(180, 83, 9, 0.18);
+            transition: transform .3s;
+        }
+        .stat-tile:hover .stat-icon { transform: scale(1.1) rotate(-6deg); }
+        .stat-body { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+        .stat-label { color: var(--text-muted); font-size: 14px; font-weight: 700; flex-shrink: 0; }
+        .stat-num {
+            white-space: nowrap;
+            font-size: clamp(34px, 4vw, 46px);
+            font-weight: 900;
+            line-height: 1;
+            color: var(--accent-dark);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+        .stat-num small { font-size: 16px; font-weight: 700; margin-left: 4px; color: var(--primary); opacity: .75; }
+        .stat-link { color: var(--text-muted); font-size: 13px; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+        .stat-link:hover { color: var(--accent-dark); }
+
         /* ===== Philosophy list ===== */
         .philosophy {
             display: grid;
@@ -161,6 +279,9 @@
         }
         @media (min-width: 640px) {
             .philosophy { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 960px) {
+            .philosophy { grid-template-columns: repeat(3, 1fr); }
         }
         .phi-item {
             background: white;
@@ -368,7 +489,7 @@
 
 <nav class="topnav">
     <div class="nav-inner">
-        <a href="./portfolio.html" class="brand">陳冠廷（蛋糕）· 教師作品集</a>
+        <a href="./portfolio.html" class="brand">陳冠廷（蛋糕）<span class="brand-sub">· 資訊教育作品集</span></a>
         <a href="./teacher/scores.html" class="back-link" style="margin-left:auto;margin-right:8px">📋 老師收成績</a>
         <a href="./index.html" class="back-link">🎮 學生樂園</a>
     </div>
@@ -380,36 +501,46 @@
     <section class="hero">
         <div class="avatar">🍰</div>
         <h1>陳冠廷（蛋糕）</h1>
-        <p class="role">國小資訊教師 × 軟體工程師</p>
-        <p class="tagline">
-            <strong>「教材即遊戲，AI 是放大器」</strong><br>
-            把十年工程能力帶進教學現場，自己動手做出符合學生需求的互動教材，而不是受限於現成軟體。
-        </p>
+        <p class="role">前國小資訊教師 × 軟體工程師</p>
     </section>
 
     <!-- ===== About ===== -->
     <section class="block">
         <h2 class="section-title">關於我</h2>
-        <p>
-            我是陳冠廷，目前擔任國小資訊教育教師。在踏入教學現場之前，是十年以上經驗的軟體工程師。這個雙背景讓我在課堂上比起一般教師多了一個維度
-            —— 能直接動手做出符合教學情境的教材，不必受限於現成軟體的功能與授權。
-        </p>
-        <p>
-            工作之餘，我持續學習 AI 應用，並把 LLM 與 code agent 帶進教材設計流程。本作品集中的每個遊戲，
-            都是這套「教師 + AI 協作」工作流的實際產出，從零到部署平均只需要 1–2 個工作天。
-        </p>
+        <!-- 中文段落不要在句中換行：原始碼的換行會被瀏覽器顯示成空格 -->
+        <p>我是陳冠廷，曾在國小擔任資訊教師。在踏入教學現場之前，是十年以上經驗的軟體工程師。這個雙背景讓我在課堂上比起一般教師多了一個維度——能直接動手做出符合教學情境的教材，不必受限於現成軟體的功能與授權。</p>
     </section>
 
     <!-- ===== Philosophy ===== -->
     <section class="block">
         <h2 class="section-title">教學理念</h2>
-        <p>我希望小學生上電腦課的時候，是覺得有趣的。電腦課不只是學操作，更是學會用電腦來解決問題。所以設計教材時，我以教學理論為基礎，讓孩子從遊戲中學習。常有學生下課時主動說「還想再玩」，這是我最開心的時刻。希望每個孩子離開教室時，都能把電腦上的知識帶走。</p>
-        <p>這些教材目前免費提供使用，已有多所學校在課堂上使用。</p>
-        <figure style="margin: 16px 0;">
-            <img src="./assets/visits-2026-12-02.png" alt="造訪來源報表：2026-11-18 至 12-02 共 82 所學校、1,844 台不重複裝置、8,860 次瀏覽，77% 來自學校網路" width="1008" height="737" loading="lazy" style="width: 100%; height: auto; border: 2px solid var(--border); border-radius: 12px;">
-            <figcaption style="font-size: 13px; color: var(--text-dark); margin-top: 6px;">造訪來源統計（2026-11-18 ～ 12-02），只列總數與來源類型，不公開學校名單。</figcaption>
-        </figure>
-        <p class="section-sub">下面是我設計每個遊戲時固定堅持的幾件事。</p>
+        <div class="phi-card">
+            <div class="phi-text">
+                <!-- <wbr> 只標片語邊界，文字是本人原文 -->
+                <div class="prose-zh">
+                    <p>我希望<wbr>小學生<wbr>上電腦課的時候，是覺得<wbr>有趣的。電腦課<wbr>不只是<wbr>學操作，更是<wbr>學會<wbr>用電腦<wbr>來解決問題。</p>
+                    <p>所以<wbr>設計教材時，我以<wbr>教學理論<wbr>為基礎，讓孩子<wbr>從遊戲中<wbr>學習。常有學生<wbr>下課時<wbr>主動說<wbr>「還想再玩」，這是我<wbr>最開心的<wbr>時刻。</p>
+                    <p>希望<wbr>每個孩子<wbr>離開教室時，都能把<wbr>電腦上的知識<wbr>帶走。</p>
+                </div>
+                <div class="phi-contact">
+                    <div>
+                        <strong>想在課堂上使用，或有合作想法？</strong>
+                        <span>歡迎來信，我會盡快回覆。</span>
+                    </div>
+                    <a class="mail-btn" href="mailto:u8961310@gmail.com">✉️ u8961310@gmail.com</a>
+                </div>
+            </div>
+            <div class="phi-stats-col">
+                <p class="free-note">這些教材目前免費提供使用，已有多所學校在課堂上使用。</p>
+                <dl style="margin:0;display:grid;gap:12px;" data-stats>
+                    <div class="stat-tile"><span class="stat-icon" aria-hidden="true">🏫</span><div class="stat-body"><dt class="stat-label">學校</dt><dd class="stat-num" style="margin:0;"><span data-count="82">82</span><small>所</small></dd></div></div>
+                    <div class="stat-tile"><span class="stat-icon" aria-hidden="true">💻</span><div class="stat-body"><dt class="stat-label">不重複裝置</dt><dd class="stat-num" style="margin:0;"><span data-count="1844">1,844</span><small>台</small></dd></div></div>
+                    <div class="stat-tile"><span class="stat-icon" aria-hidden="true">👀</span><div class="stat-body"><dt class="stat-label">瀏覽</dt><dd class="stat-num" style="margin:0;"><span data-count="8860">8,860</span><small>次</small></dd></div></div>
+                </dl>
+                <a class="stat-link" href="#usage">2026-11-18 ～ 12-02 造訪統計，看報表 ↓</a>
+            </div>
+        </div>
+        <p class="section-sub" style="margin-top:28px;">下面是我設計每個遊戲時固定堅持的幾件事。</p>
         <div class="philosophy">
             <div class="phi-item">
                 <h3>🎮 教材即遊戲</h3>
@@ -441,7 +572,7 @@
     <!-- ===== Projects ===== -->
     <section class="block">
         <h2 class="section-title">作品集</h2>
-        <p class="section-sub">6 款互動教材，涵蓋一年級到中年級資訊教育核心能力。點擊任一張可直接體驗。</p>
+        <p class="section-sub">從 37 個單元中精選 6 款，涵蓋一年級到中年級資訊教育核心能力。點擊任一張可直接體驗，完整清單在<a href="./list.html" style="color:var(--accent-dark);">單元列表</a>。</p>
         <div class="projects">
 
             <a href="./units/unit2-mouse-adventure/index.html" class="project">
@@ -534,7 +665,7 @@
     <!-- ===== Workflow ===== -->
     <section class="block">
         <h2 class="section-title">開發工作流</h2>
-        <p class="section-sub">教師 + AI 協作開發流程，每個遊戲平均 1–2 個工作天從零到上線。</p>
+        <p class="section-sub">教師 + AI 協作開發流程。</p>
         <ol class="workflow">
             <li>
                 <strong>教學需求釐清</strong>
@@ -599,6 +730,13 @@
         </div>
     </section>
 
+    <!-- ===== Usage ===== -->
+    <section class="block" id="usage" style="scroll-margin-top: 80px;">
+        <h2 class="section-title">使用狀況</h2>
+        <p class="section-sub">造訪來源報表截圖（2026-11-18 ～ 12-02），只列總數與來源類型，不公開學校名單。</p>
+        <img src="./assets/visits-2026-12-02.png" alt="造訪來源報表：2026-11-18 至 12-02 共 82 所學校、1,844 台不重複裝置、8,860 次瀏覽，77% 來自學校網路" width="1008" height="737" loading="lazy" style="display:block;width:100%;height:auto;border:2px solid var(--border);border-radius:14px;">
+    </section>
+
     <!-- ===== Contact ===== -->
     <section class="block">
         <h2 class="section-title">聯絡 / 合作</h2>
@@ -617,11 +755,43 @@
 </div>
 
 <footer class="copyright">
-    © 陳冠廷（蛋糕）· 國小資訊教師作品集 ·
+    © 陳冠廷（蛋糕）· 資訊教育作品集 ·
     用 <span style="color:#dc2626;">♥</span> 與 Claude / Gemini 共同打造
     <p style="font-size:.75rem;opacity:.75;margin-top:.5rem;">本站統計造訪來源之網路所屬機構，並在瀏覽器存一組隨機編號以計算不重複裝置數；編號不含任何個人資訊，可清除瀏覽器資料移除。</p>
 </footer>
 
 <script defer src="assets/js/beacon.js"></script>
+<script>
+// 數字區動態：捲進畫面時方塊依序浮上、數字從 0 跳到實際值；「減少動態」或沒有 JS 時直接顯示最終數字
+(function () {
+    var box = document.querySelector('[data-stats]');
+    if (!box || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var tiles = [].slice.call(box.querySelectorAll('.stat-tile'));
+    var nums = [].slice.call(box.querySelectorAll('[data-count]'));
+    tiles.forEach(function (t) { t.style.opacity = '0'; });
+    nums.forEach(function (n) { n.textContent = '0'; });
+    function countUp(el, delay) {
+        var target = Number(el.dataset.count), dur = 1400, start = 0;
+        function step(now) {
+            if (!start) start = now;
+            var p = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased).toLocaleString('en-US');
+            if (p < 1) requestAnimationFrame(step);
+        }
+        setTimeout(function () { requestAnimationFrame(step); }, delay);
+    }
+    var io = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        io.disconnect();
+        tiles.forEach(function (t, i) {
+            t.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                { duration: 500, delay: i * 120, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' })
+              .finished.then(function () { t.style.opacity = ''; t.getAnimations().forEach(function (a) { a.cancel(); }); });
+        });
+        nums.forEach(function (n, i) { countUp(n, i * 120 + 150); });
+    }, { threshold: 0.4 });
+    io.observe(box);
+})();
+</script>
 </body>
 </html>
