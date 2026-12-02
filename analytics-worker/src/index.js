@@ -34,6 +34,17 @@ export default {
       const days = range === 'all' ? null : Math.min(Math.max(parseInt(range, 10) || 30, 1), 366);
       return Response.json(await stats(env, days), { headers: { 'Cache-Control': 'no-store' } });
     }
+    if (url.pathname === '/public-summary' && request.method === 'GET') {
+      // 公開總數（2026-12-02）：給個人網站／作品集顯示「已有多少學校在用」。
+      // 只有四個總數，絕不含學校名稱、網域、路徑等明細；不需要 token
+      const s = await publicSummary(env);
+      return Response.json(s, {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
     if (url.pathname === '/report' && request.method === 'GET') {
       // 頁面本身不含任何資料，進頁面後輸入 token 才去打 /stats
       return new Response(REPORT_HTML, {
@@ -173,6 +184,26 @@ async function stats(env, days) {
     paths,
     // 命中率自我監測：學術網路來源中，能辨識到單位名的比例
     hit_rate: { school, tanet_unknown: unknown, rate: academic ? school / academic : null },
+  };
+}
+
+/** 全期間總數，口徑與報表 summary 相同（學校數＝查得到單位的學校來源去重） */
+async function publicSummary(env) {
+  const row = await env.DB.prepare(
+    `SELECT COUNT(*) AS pageviews,
+            COUNT(DISTINCT device_key) AS devices,
+            COUNT(DISTINCT CASE WHEN source_type = 'school'
+                                THEN COALESCE(org_name, ptr_domain) END) AS schools,
+            MIN(day) AS from_day, MAX(day) AS to_day
+       FROM visits`,
+  ).first();
+  return {
+    schools: row.schools,
+    devices: row.devices,
+    pageviews: row.pageviews,
+    from: row.from_day,
+    to: row.to_day,
+    updated: new Date().toISOString(),
   };
 }
 
