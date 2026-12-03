@@ -43,7 +43,7 @@ PERSON_JSONLD = (
     '"url":"' + SITE + 'portfolio.html",'
     '"mainEntity":{"@type":"Person","@id":"https://u8961310.github.io/#person","name":"陳冠廷","alternateName":"蛋糕",'
     '"url":"https://u8961310.github.io/","jobTitle":"軟體工程師",'
-    '"description":"前國小資訊教師、軟體工程師；製作免費的 K12 資訊課互動教材。",'
+    '"description":"國小資訊教師兼資訊組長、軟體工程師；製作免費的 K12 資訊課互動教材。",'
     '"sameAs":["https://github.com/u8961310","https://u8961310.github.io/"]}}'
     "</script>"
 )
