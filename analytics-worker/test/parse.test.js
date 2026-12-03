@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseWhoisUserOrg, eduDomainFromPtr, classify, ip24, netKey, taipeiDay, validDeviceId } from '../src/parse.js';
+import { parseWhoisUserOrg, eduDomainFromPtr, classify, ip24, netKey, publicSchoolNames, taipeiDay, validDeviceId } from '../src/parse.js';
 
 test('validDeviceId 只收 UUID，其他一律 null', () => {
   assert.equal(validDeviceId('3F2504E0-4F89-41D3-9A0C-0305E82C3301'), '3f2504e0-4f89-41d3-9a0c-0305e82c3301');
@@ -87,6 +87,20 @@ test('ip24 取前三段', () => {
   assert.equal(ip24('163.21.100.32'), '163.21.100');
   assert.equal(ip24('2001:db8::1'), null);
   assert.equal(ip24(null), null);
+});
+
+test('publicSchoolNames 去重、排除教育網路中心／教育局、略過空值', () => {
+  const got = publicSchoolNames([
+    '臺北市文山區武功國民小學',
+    '宜蘭縣教育網路中心',
+    ' 臺北市文山區武功國民小學 ',
+    '高雄市政府教育局教育網路中心',
+    null,
+    '',
+    '東南科技大學',
+  ]);
+  assert.deepEqual(new Set(got), new Set(['臺北市文山區武功國民小學', '東南科技大學']));
+  assert.equal(got.length, 2);
 });
 
 test('taipeiDay 回台北時區日曆日', () => {

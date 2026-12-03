@@ -79,6 +79,20 @@ export function classify({ orgName, asn, asOrg }) {
   return 'other';
 }
 
+/**
+ * 公開用校名清單：去重、去空白、排除縣市教育網路中心／教育局（整個縣市共用出口，不是學校），
+ * 依中文排序。
+ */
+export function publicSchoolNames(names) {
+  const set = new Set();
+  for (const n of names) {
+    const s = (n || '').trim();
+    if (!s || /教育網路中心|教育局/.test(s)) continue;
+    set.add(s);
+  }
+  return [...set].sort((a, b) => a.localeCompare(b, 'zh-Hant-TW'));
+}
+
 export function ip24(ip) {
   if (!ip) return null;
   const m = ip.match(/^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/);

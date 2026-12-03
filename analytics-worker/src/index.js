@@ -1,4 +1,4 @@
-import { classify, eduDomainFromPtr, netKey, taipeiDay, validDeviceId } from './parse.js';
+import { classify, eduDomainFromPtr, netKey, publicSchoolNames, taipeiDay, validDeviceId } from './parse.js';
 import { fetchWhoisOrg, fetchPtr } from './lookup.js';
 import REPORT_HTML from './report.html';
 
@@ -35,8 +35,8 @@ export default {
       return Response.json(await stats(env, days), { headers: { 'Cache-Control': 'no-store' } });
     }
     if (url.pathname === '/public-summary' && request.method === 'GET') {
-      // 公開總數（2026-12-02）：給個人網站／作品集顯示「已有多少學校在用」。
-      // 只有四個總數，絕不含學校名稱、網域、路徑等明細；不需要 token
+      // 公開摘要（2026-12-02）：給個人網站／作品集顯示「已有多少學校在用」。
+      // 2026-12-03 起加校名清單（使用者決定公開）；仍不含各校數字、網域、路徑等明細；不需要 token
       const s = await publicSummary(env);
       return Response.json(s, {
         headers: {
@@ -189,16 +189,24 @@ async function stats(env, days) {
 
 /** 全期間總數，口徑與報表 summary 相同（學校數＝查得到單位的學校來源去重） */
 async function publicSummary(env) {
-  const row = await env.DB.prepare(
-    `SELECT COUNT(*) AS pageviews,
-            COUNT(DISTINCT device_key) AS devices,
-            COUNT(DISTINCT CASE WHEN source_type = 'school'
-                                THEN COALESCE(org_name, ptr_domain) END) AS schools,
-            MIN(day) AS from_day, MAX(day) AS to_day
-       FROM visits`,
-  ).first();
+  const [row, orgs] = await Promise.all([
+    env.DB.prepare(
+      `SELECT COUNT(*) AS pageviews,
+              COUNT(DISTINCT device_key) AS devices,
+              MIN(day) AS from_day, MAX(day) AS to_day
+         FROM visits`,
+    ).first(),
+    env.DB.prepare(
+      `SELECT DISTINCT org_name FROM visits
+        WHERE source_type = 'school' AND org_name IS NOT NULL`,
+    ).all(),
+  ]);
+  // 2026-12-03 起公開校名（使用者決定）：只給校名，不給各校裝置數／瀏覽數；
+  // 縣市教育網路中心是整個縣市共用出口、不是學校，排除。學校數＝名單長度，兩者對得起來
+  const schoolNames = publicSchoolNames(orgs.results.map((r) => r.org_name));
   return {
-    schools: row.schools,
+    schools: schoolNames.length,
+    schoolNames,
     devices: row.devices,
     pageviews: row.pageviews,
     from: row.from_day,
