@@ -81,15 +81,17 @@ export function classify({ orgName, asn, asOrg }) {
 
 /**
  * 公開用校名清單：去重、去空白、排除縣市教育網路中心／教育局（整個縣市共用出口，不是學校），
- * 依中文排序。
+ * 依中文排序。rows 是 { name, devices }；minDevices 給了就只留 devices 超過它的。
  */
-export function publicSchoolNames(names) {
-  const set = new Set();
-  for (const n of names) {
-    const s = (n || '').trim();
+export function publicSchoolNames(rows, minDevices = 0) {
+  const devicesByName = new Map();
+  for (const r of rows) {
+    const s = ((r && r.name) || '').trim();
     if (!s || /教育網路中心|教育局/.test(s)) continue;
-    set.add(s);
+    devicesByName.set(s, (devicesByName.get(s) || 0) + (Number(r.devices) || 0));
   }
+  const set = new Set();
+  for (const [s, d] of devicesByName) if (d > minDevices) set.add(s);
   return [...set].sort((a, b) => a.localeCompare(b, 'zh-Hant-TW'));
 }
 

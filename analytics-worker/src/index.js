@@ -197,16 +197,22 @@ async function publicSummary(env) {
          FROM visits`,
     ).first(),
     env.DB.prepare(
-      `SELECT DISTINCT org_name FROM visits
-        WHERE source_type = 'school' AND org_name IS NOT NULL`,
+      `SELECT org_name AS name, COUNT(DISTINCT device_key) AS devices FROM visits
+        WHERE source_type = 'school' AND org_name IS NOT NULL
+        GROUP BY org_name`,
     ).all(),
   ]);
   // 2026-12-03 起公開校名（使用者決定）：只給校名，不給各校裝置數／瀏覽數；
-  // 縣市教育網路中心是整個縣市共用出口、不是學校，排除。學校數＝名單長度，兩者對得起來
-  const schoolNames = publicSchoolNames(orgs.results.map((r) => r.org_name));
+  // 縣市教育網路中心是整個縣市共用出口、不是學校，排除。
+  // schools＝全部學校數；schoolNames 只列裝置數超過門檻的（PUBLIC_SCHOOL_MIN_DEVICES，預設 10）
+  const min = Number.parseInt(env.PUBLIC_SCHOOL_MIN_DEVICES, 10);
+  const minDevices = Number.isFinite(min) && min >= 0 ? min : 10;
+  const all = publicSchoolNames(orgs.results);
+  const schoolNames = publicSchoolNames(orgs.results, minDevices);
   return {
-    schools: schoolNames.length,
+    schools: all.length,
     schoolNames,
+    schoolNamesMinDevices: minDevices,
     devices: row.devices,
     pageviews: row.pageviews,
     from: row.from_day,

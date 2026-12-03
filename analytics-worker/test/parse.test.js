@@ -90,17 +90,29 @@ test('ip24 取前三段', () => {
 });
 
 test('publicSchoolNames 去重、排除教育網路中心／教育局、略過空值', () => {
-  const got = publicSchoolNames([
-    '臺北市文山區武功國民小學',
-    '宜蘭縣教育網路中心',
-    ' 臺北市文山區武功國民小學 ',
-    '高雄市政府教育局教育網路中心',
-    null,
-    '',
-    '東南科技大學',
-  ]);
+  const rows = [
+    { name: '臺北市文山區武功國民小學', devices: 6 },
+    { name: '宜蘭縣教育網路中心', devices: 97 },
+    { name: ' 臺北市文山區武功國民小學 ', devices: 5 },
+    { name: '高雄市政府教育局教育網路中心', devices: 1 },
+    { name: null, devices: 3 },
+    { name: '', devices: 3 },
+    { name: '東南科技大學', devices: 3 },
+  ];
+  const got = publicSchoolNames(rows);
   assert.deepEqual(new Set(got), new Set(['臺北市文山區武功國民小學', '東南科技大學']));
   assert.equal(got.length, 2);
+});
+
+test('publicSchoolNames 門檻：裝置數要「超過」minDevices 才列，同名合併後再算', () => {
+  const rows = [
+    { name: 'A國小', devices: 10 },
+    { name: 'B國小', devices: 11 },
+    { name: 'C國小', devices: 6 },
+    { name: 'C國小 ', devices: 5 },
+    { name: '宜蘭縣教育網路中心', devices: 97 },
+  ];
+  assert.deepEqual(new Set(publicSchoolNames(rows, 10)), new Set(['B國小', 'C國小']));
 });
 
 test('taipeiDay 回台北時區日曆日', () => {

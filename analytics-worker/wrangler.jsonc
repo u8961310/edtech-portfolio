@@ -3,6 +3,8 @@
   "main": "src/index.js",
   "compatibility_date": "2026-09-08",
   "observability": { "enabled": true },
+  // 公開校名門檻：不重複裝置超過這個數才列名（學校總數不受影響）；改這裡再 deploy
+  "vars": { "PUBLIC_SCHOOL_MIN_DEVICES": "10" },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "d1_databases": [
     {
