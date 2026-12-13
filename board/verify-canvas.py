@@ -64,15 +64,18 @@ allowed_host = ('fonts.googleapis.com', 'fonts.gstatic.com')
 # 整合階段才加的四區共用證書（board/ 底下的本地檔）。Canvas 交件時不該出現，
 # 但整合後的檔案要能重跑這支腳本，所以放行。
 allowed_local = ('certificate.js', 'certificate.css')
+# 全站共用：beacon.js＝匿名流量統計（每頁都有）、mouse-ui.js＝三段鷹架與失手提示（2026-12 森林區 MVP 起）
+SHARED_JS = ('../assets/js/beacon.js', '../assets/js/mouse-ui.js')
 # unit23 打字擂台：遊戲邏輯刻意拆在同資料夾的 JS（Claude 維護），Gemini 產的頁面只載入它們
 UNIT_LOCAL_JS = {'23': ('passages.js', 'duel-rules.js', 'duel-core.js', 'duel-net.js')}
 
 
 def is_allowed(url):
-    # 單元模式另外放行整合階段放進同資料夾的子集字型（unit22 注音粉圓 fonts/*.woff2）
-    local_font = bool(UNIT) and url.startswith('fonts/') and url.endswith('.woff2')
+    # 整合階段放進同資料夾的子集字型（unit22、森林區 MVP 的注音粉圓 fonts/*.woff2）
+    local_font = url.startswith('fonts/') and url.endswith('.woff2')
     unit_js = url in UNIT_LOCAL_JS.get(UNIT, ())
-    return any(h in url for h in allowed_host) or url in allowed_local or local_font or unit_js
+    return (any(h in url for h in allowed_host) or url in allowed_local or url in SHARED_JS
+            or local_font or unit_js)
 
 
 bad_script = [s for s in ext_script if not is_allowed(s)]
