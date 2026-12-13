@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資訊大富翁改版計畫</title>
+<meta name="claude:search" content="國小一到三年級「資訊大富翁」桌遊式網頁遊戲的改版計畫頁。列出現況問題、新玩法（10 格地圖、必停站、情境任務與鷹架）、機會命運選擇卡與射擊等小遊戲、已裁決事項、五感與三種載具做法、教學心理原理對照、里程碑與驗收方式。淺藍灰底、彩色標題帶，附地圖、回合流程與架構圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eef4,#141a21);--card:light-dark(#ffffff,#1d252e);--ink:light-dark(#1b2530,#e4eaf0);--mute:light-dark(#43515f,#aeb9c4);--line:light-dark(#cfd8e2,#33404d);
+--c1:#1f5f8b;--c2:#2e7d4f;--c3:#a0521d;--c4:#6b3fa0;--c5:#a3263b;--c6:#2c6a73;--ok:light-dark(#1d6b3c,#7fd3a0);--warn:light-dark(#8a4b00,#f0b36a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800}
+.lede{color:var(--mute);margin:0 0 18px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;white-space:nowrap}
+nav.scroll a{flex:none;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;border-radius:4px}
+nav.scroll a:focus-visible{outline:3px solid var(--c1)}
+section{background:var(--card);border:1px solid var(--line);margin-bottom:18px}
+section>h2{margin:0;padding:10px 16px;font-size:19px;color:#fff;font-weight:700}
+.s1>h2{background:var(--c1)}.s2>h2{background:var(--c5)}.s3>h2{background:var(--c2)}.s4>h2{background:var(--c4)}.s5>h2{background:var(--c3)}.s6>h2{background:var(--c6)}.s7>h2{background:#b4400b}
+.body{padding:14px 16px}
+.body>p:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--line)}
+th{background:light-dark(#f2f5f8,#232c36);font-weight:600;color:var(--mute);font-size:14px}
+.tw{overflow-x:auto}
+ul,ol{margin:6px 0;padding-left:1.3em}li{margin:3px 0}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.big div{border:1px solid var(--line);padding:12px}
+.big b{display:block;font-size:17px;margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border:1px solid currentColor;border-radius:3px;margin-right:4px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+figure{margin:8px 0 0}
+figure svg{width:100%;height:auto;max-width:100%;color:var(--ink)}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.steps{display:grid;gap:8px}
+.steps div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.steps div:first-child{border-top:0;padding-top:0}
+.steps i{font-style:normal;font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body><main>
+
+<h1>資訊大富翁改版計畫</h1>
+<p class="lede">edtech-portfolio <code>board/</code>｜對象國小一～三年級｜2026-12-13 三家詰問（Claude、Codex、Antigravity）後定案方向，4 項爭議已由使用者裁決「照建議」</p>
+
+<nav class="scroll">
+<a href="#sum">結論</a><a href="#now">現況問題</a><a href="#play">新玩法</a><a href="#fun">機會命運與小遊戲</a><a href="#dec">已裁決</a><a href="#sense">五感與載具</a><a href="#why">原理對照</a><a href="#arch">架構</a><a href="#ms">里程碑</a><a href="#qa">驗收</a><a href="#risk">風險與待確認</a>
+</nav>
+
+<section class="s1" id="sum"><h2>結論：保留擲骰走格的樂趣，學習改由必停站與情境任務保證</h2><div class="body">
+<div class="big">
+<div><b>問題</b>成績看骰運、可以亂猜過關、一年級讀不懂、手機和大屏不好用</div>
+<div><b>新玩法</b>10 格地圖，4 個必停站一定會踩到；每站一個看圖聽題的情境任務，答錯有原因和逐步提示。中間穿插機會、命運選擇卡和射擊等小遊戲，純好玩</div>
+<div><b>第一版</b>森林區、維持單一 HTML，先 iPad＋教室大屏；手機直立版放第二階段</div>
+<div><b>下一步</b>你看過這頁後 → 三個設計 skill 各出一版畫面 → 選定再動工</div>
+</div>
+<p class="note">範圍界線：平板／手機／大屏的多感官教學遊戲是另一個系列（另開新 repo、跨科），不在本頁；大富翁本身三種載具都要支援。</p>
+</div></section>
+
+<section class="s2" id="now"><h2>現況問題：成績看骰運，答錯沒有學習</h2><div class="body tw">
+<table class="stack"><thead><tr><th>面向</th><th>問題</th><th>證據</th></tr></thead><tbody>
+<tr><td>學習覆蓋</td><td>骰子 1～3 步會跳格，只有停下的格子出題，一局只答 2～5 題</td><td>board/index.html:1081、1096-1108</td></tr>
+<tr><td>評量失真</td><td>BOSS 必拿 50 分，人人至少兩星；三星只看停到幾格</td><td>board/certificate.js:27-33</td></tr>
+<tr><td>回饋</td><td>答錯只抖動、沒有解說，三選一試兩次必中；答錯音效是刺耳鋸齒波</td><td>board/index.html:956-963、1210-1217</td></tr>
+<tr><td>bug</td><td>答對後 1.5 秒內選項沒鎖，連點重複加金幣</td><td>board/index.html:1175-1217</td></tr>
+<tr><td>識字</td><td>題目 25～40 字純漢字，沒有注音、沒有語音；有 CPU 這類背名詞題</td><td>board/index.html:647-673</td></tr>
+<tr><td>載具</td><td>固定 800×600 畫布等比縮放，直立手機縮到 0.49 倍；viewport 禁止縮放</td><td>board/index.html:6、63-89、726-733</td></tr>
+<tr><td>對比與互動</td><td>金幣白底黃字對比不足；格子有手指游標但沒綁點擊</td><td>board/index.html:157、289-295、810-823</td></tr>
+<tr><td>驗收</td><td>verify-canvas 對森林、海洋都 FAIL：外部 beacon.js</td><td>board/verify-canvas.py</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="s3" id="play"><h2>新玩法：一回合只做一件事，必修概念一定踩到</h2><div class="body">
+<figure>
+<svg viewBox="0 0 900 230" role="img" aria-label="10 格森林地圖：起點後依序為事件格與必停站，4 個必停站分布在路線上，最後是終點回顧站">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<path d="M40 70 H860 M860 70 V160 M860 160 H40" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+<g font-size="13" text-anchor="middle" fill="currentColor">
+<g><circle cx="40" cy="70" r="24" fill="#6b7785"/><text x="40" y="75" fill="#fff">起點</text></g>
+<g><circle cx="200" cy="70" r="24" fill="#e0a21b"/><text x="200" y="75" fill="#1b2530">機會</text></g>
+<g><rect x="306" y="44" width="68" height="52" rx="6" fill="#1f5f8b"/><text x="340" y="68" fill="#fff">必停 1</text><text x="340" y="86" fill="#fff" font-size="12">密碼</text></g>
+<g><circle cx="480" cy="70" r="24" fill="#c2410c"/><text x="480" y="75" fill="#fff">小遊戲</text></g>
+<g><rect x="586" y="44" width="68" height="52" rx="6" fill="#1f5f8b"/><text x="620" y="68" fill="#fff">必停 2</text><text x="620" y="86" fill="#fff" font-size="12">個資</text></g>
+<g><circle cx="760" cy="70" r="24" fill="#7c3aed"/><text x="760" y="75" fill="#fff">命運</text></g>
+<g><rect x="826" y="134" width="68" height="52" rx="6" fill="#1f5f8b"/><text x="860" y="158" fill="#fff">必停 3</text><text x="860" y="176" fill="#fff" font-size="12">護眼</text></g>
+<g><circle cx="700" cy="160" r="24" fill="#e0a21b"/><text x="700" y="165" fill="#1b2530">機會</text></g>
+<g><rect x="506" y="134" width="68" height="52" rx="6" fill="#1f5f8b"/><text x="540" y="158" fill="#fff">必停 4</text><text x="540" y="176" fill="#fff" font-size="12">怪訊息</text></g>
+<g><circle cx="360" cy="160" r="24" fill="#7c3aed"/><text x="360" y="165" fill="#fff">命運</text></g>
+<g><rect x="12" y="132" width="96" height="56" rx="6" fill="#2e7d4f"/><text x="60" y="157" fill="#fff">終點</text><text x="60" y="175" fill="#fff" font-size="12">回顧站</text></g>
+</g>
+<text x="450" y="218" font-size="12" text-anchor="middle" fill="currentColor">走到必停站一定停下（骰子點數多出來的步數作廢），機會、命運、小遊戲格踩到才觸發</text>
+</svg>
+<figcaption>10 格＝4 必停站＋2 機會＋2 命運＋1 小遊戲格＋終點回顧站（機會、命運卡裡也會抽到小遊戲）。主題名稱是示意，實際概念依「跨情境複習」定位，對齊小常識島等既有單元再定。</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 900 150" role="img" aria-label="一回合流程：擲骰走格、停在必停站、看圖聽題、做一個點選任務、看原因，答錯逐步提示後重試，答對拿技能印章並選支線">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13" text-anchor="middle" fill="currentColor">
+<rect x="10" y="40" width="120" height="50" rx="6" fill="none" stroke="currentColor"/><text x="70" y="70">擲骰走格</text>
+<rect x="170" y="40" width="130" height="50" rx="6" fill="none" stroke="currentColor"/><text x="235" y="62">必停站</text><text x="235" y="80" font-size="12">看圖＋聽題</text>
+<rect x="340" y="40" width="130" height="50" rx="6" fill="none" stroke="currentColor"/><text x="405" y="62">一個點選任務</text><text x="405" y="80" font-size="12">大屏：同時亮牌</text>
+<rect x="510" y="40" width="120" height="50" rx="6" fill="none" stroke="currentColor"/><text x="570" y="70">說一句原因</text>
+<rect x="670" y="40" width="220" height="50" rx="6" fill="#2e7d4f"/><text x="780" y="62" fill="#fff">技能印章＋修復森林</text><text x="780" y="80" fill="#fff" font-size="12">選下一段支線</text>
+<rect x="470" y="110" width="200" height="34" rx="6" fill="none" stroke="#a0521d" stroke-width="2"/><text x="570" y="132">答錯：第 1、2、3 階提示</text>
+<line x1="130" y1="65" x2="166" y2="65" stroke="currentColor" marker-end="url(#ar2)"/>
+<line x1="300" y1="65" x2="336" y2="65" stroke="currentColor" marker-end="url(#ar2)"/>
+<line x1="470" y1="65" x2="506" y2="65" stroke="currentColor" marker-end="url(#ar2)"/>
+<line x1="630" y1="65" x2="666" y2="65" stroke="currentColor" marker-end="url(#ar2)"/>
+<path d="M560 90 V106" stroke="#a0521d" fill="none" marker-end="url(#ar2)"/>
+<path d="M470 127 H405 V94" stroke="#a0521d" fill="none" marker-end="url(#ar2)"/>
+<text x="610" y="102" font-size="12" text-anchor="start">答錯</text><text x="380" y="122" font-size="12">再試</text>
+</g>
+</svg>
+<figcaption>答錯也能繼續，系統記錄「第一次就對／提示後才對／提示幾次」，星等看這些，不看骰子。</figcaption>
+</figure>
+<ul>
+<li><b>保留</b>：地圖、角色、擲骰動畫、走格報數（數數與期待感）</li>
+<li><b>改掉</b>：純文字三選一 → 看圖聽題的情境任務（MVP 只做 2 種點選任務）；金幣排名 → 技能印章＋森林修復進度</li>
+<li><b>定位</b>：跨情境複習層，把小常識島等單元學過的觀念搬到新故事裡用，不重做那些單元</li>
+<li><b>沿用</b>：<code>mouse-ui.js</code> 三段鷹架與 2／4／6 次失手提示、unit15 的 zh-TW 語音、Bpmf Huninn 注音字型管線</li>
+</ul>
+</div></section>
+
+<section class="s7" id="fun"><h2>機會、命運與小遊戲：純好玩，不計成績</h2><div class="body">
+<p>使用者 12-13 追加：加機會、命運選擇卡和射擊等小遊戲，<b>不用符合教學原理</b>。這部分是讓孩子笑、讓節奏有起伏的「點心」，只守三條底線：</p>
+<div class="big">
+<div><b>不碰學習分數</b>小遊戲和卡片只給裝飾、角色配件、森林修復的彩蛋，不加減星等與技能印章</div>
+<div><b>不跳過必停站</b>卡片叫你前進，走到必停站一樣要停下來做任務</div>
+<div><b>短</b>小遊戲 30～45 秒一場，有倒數條，時間到就回地圖</div>
+</div>
+
+<h3 style="margin:16px 0 6px;font-size:17px">選擇卡：抽到後自己二選一</h3>
+<div class="tw"><table class="stack"><thead><tr><th>卡別</th><th>卡面（示意）</th><th>選項 A</th><th>選項 B</th></tr></thead><tbody>
+<tr><td>機會</td><td>發現一條秘密小路！</td><td>走小路：多踩一格小遊戲</td><td>走大路：直接前進 2 格</td></tr>
+<tr><td>機會</td><td>森林郵差送來兩個包裹</td><td>拆紅色包裹</td><td>拆藍色包裹（兩個都是驚喜配件）</td></tr>
+<tr><td>機會</td><td>松鼠邀你比賽</td><td>玩射擊小遊戲</td><td>不玩，幫松鼠加油拿一顆橡果</td></tr>
+<tr><td>命運</td><td>突然下大雨</td><td>躲進樹洞休息一回合，聽貓頭鷹講笑話</td><td>撐荷葉傘只前進 1 格</td></tr>
+<tr><td>命運</td><td>帽子被風吹走了</td><td>追回來：玩接東西小遊戲</td><td>算了，換戴樹葉帽（好笑造型）</td></tr>
+<tr><td>命運</td><td>踩到滑滑的苔蘚</td><td>滑回 1 格</td><td>抓住藤蔓盪過去（小動畫，不動）</td></tr>
+</tbody></table></div>
+<p class="note">卡面文字是示意，正式版每張都要注音、語音朗讀和一張圖；命運卡只做「好笑的小倒楣」，最多退 1 格，不扣東西、不罵人。</p>
+
+<h3 style="margin:16px 0 6px;font-size:17px">小遊戲清單（MVP 先做前 2 個）</h3>
+<div class="tw"><table class="stack"><thead><tr><th>小遊戲</th><th>玩法</th><th>iPad／手機</th><th>教室大屏</th></tr></thead><tbody>
+<tr><td>打病毒蟲（射擊）</td><td>病毒蟲從樹叢冒出來，點它發射泡泡打掉；打到乾淨的資料夾會「噗」一聲但不扣分</td><td>單人點擊</td><td>上台 1 人玩，全班喊「左邊！右邊！」</td></tr>
+<tr><td>接橡果</td><td>左右移動籃子接掉下來的橡果，躲開石頭</td><td>手指左右滑</td><td>操作員滑，全班倒數</td></tr>
+<tr><td>打地鼠（打廣告彈窗）</td><td>彈窗地鼠冒出來就按掉</td><td>點擊</td><td>2 人比賽各打一半螢幕</td></tr>
+<tr><td>泡泡連連戳</td><td>戳同顏色的泡泡連成一串</td><td>點擊</td><td>分組輪流</td></tr>
+<tr><td>拍拍節奏</td><td>跟著鼓聲拍畫面</td><td>點擊</td><td>全班一起拍手，操作員按</td></tr>
+</tbody></table></div>
+<p class="note">射擊類用泡泡、彈弓打病毒蟲這種卡通題材，不用槍和血；要有減少動態的選項，畫面閃爍不能太強。</p>
+</div></section>
+
+<section class="s4" id="dec"><h2>已裁決：4 項爭議照建議（2026-12-13）</h2><div class="body tw">
+<table class="stack"><thead><tr><th>題目</th><th>決定</th><th>為什麼</th></tr></thead><tbody>
+<tr><td>機會命運與小遊戲（追加）</td><td>5 個非必停格改成 2 機會＋2 命運＋1 小遊戲；選擇卡二選一；小遊戲純好玩、不計成績</td><td>使用者 12-13 追加，不用符合教學原理</td></tr>
+<tr><td>格子與骰子</td><td>10 格＝4 必停站＋5 個機會／命運／小遊戲格＋終點回顧站；保留骰子步數；答得好換支線或故事道具，<b>不換步數</b></td><td>加步數會讓答得好的人少踩任務格，又回到漏題；全班共用一條路時還會變公開排名</td></tr>
+<tr><td>第一版大小</td><td>森林一區、<b>維持單一 HTML</b>，先 iPad＋大屏，手機 Phase 2；拆共用檔延後</td><td>拆檔要一起改 SDD、CANVAS_PROMPT、verify-canvas 白名單和舊存檔，等確定好玩再拆</td></tr>
+<tr><td>大屏流程</td><td>胸前遮 A／B 卡，倒數同時亮牌；隨機抽座號說理由；上台操作永遠 1 人</td><td>只看多數答案看不出個別孩子會不會；公開站邊容易跟著多數走</td></tr>
+<tr><td>星等與金幣</td><td>stars／coins 欄位保留，改由學習表現計算；畫面顯示技能印章＋森林修復進度</td><td>island/data.js、list.html、certificate.js 都讀這些欄位，舊證書不能壞</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="s5" id="sense"><h2>五感與載具：視聽是主力，動作好玩但待驗證</h2><div class="body">
+<div class="tw"><table class="stack"><thead><tr><th>感官</th><th>做法</th><th>依據</th></tr></thead><tbody>
+<tr><td>視覺</td><td>大圖、單一焦點、安全／不安全圖示、注音開關、格子編號</td><td><span class="tag ok">有研究</span>多媒體原則、低年級識字門檻</td></tr>
+<tr><td>聽覺</td><td>按需朗讀題目、走格報數、語意音效；音效與語音分開開關；不用刺耳錯誤音</td><td><span class="tag ok">有研究</span>語音＋圖優於長文字</td></tr>
+<tr><td>觸控</td><td>點 A 再點 B 優先，拖曳只當進階；iPad 沒有震動，用畫面彈跳＋音效代替</td><td><span class="tag ok">設計共識</span>精細動作分級</td></tr>
+<tr><td>大屏動作</td><td>全班手勢、亮牌；必附座位版</td><td><span class="tag warn">好玩假設</span>對資訊素養的效果未證實</td></tr>
+<tr><td>嗅、味覺</td><td>不放進遊戲過關，只當生活情境隱喻</td><td><span class="tag warn">不宣稱</span>沒有證據、有過敏衛生風險</td></tr>
+</tbody></table></div>
+<div class="big" style="margin-top:12px">
+<div><b>iPad（MVP）</b>單人或兩人共用；開始按鈕先解鎖音訊；點選優先</div>
+<div><b>教室大屏（MVP）</b>地圖視圖與全螢幕挑戰視圖分開；老師或語音讀題；免連線</div>
+<div><b>手機（Phase 2）</b>真正的直立單欄版面、單手大按鈕，定位回家複習</div>
+</div>
+</div></section>
+
+<section class="s6" id="why"><h2>原理對照：每個機制都要說得出理由</h2><div class="body tw">
+<table class="stack"><thead><tr><th>機制</th><th>原理</th><th>要避免</th></tr></thead><tbody>
+<tr><td>必停站、每概念 2 個情境</td><td>提取練習、遷移（6～9 歲效果是假設，要試教驗證）</td><td>隨機抽題就宣稱有交錯練習效果</td></tr>
+<tr><td>三段鷹架、逐步提示</td><td>鷹架、近側發展區</td><td>答錯只抖動、無限亂猜</td></tr>
+<tr><td>一回合一件事、短句＋語音</td><td>認知負荷、工作記憶 2～3 件</td><td>長篇文字、多重規則塞同一回合</td></tr>
+<tr><td>技能印章寫「學會什麼」</td><td>資訊性回饋、自我決定論的勝任感</td><td>排行榜、骰運扣星、金幣換獎</td></tr>
+<tr><td>稱讚具體做法</td><td>成長型思維</td><td>「你好聰明」這類空泛稱讚</td></tr>
+<tr><td>大屏同時亮牌＋抽人說理由</td><td>個人責任、全班同步作答</td><td>只看多數答案、公開站邊</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="s1" id="arch"><h2>架構：先在單一 HTML 裡分層，確定好玩再拆檔</h2><div class="body">
+<figure>
+<svg viewBox="0 0 900 222" role="img" aria-label="單一 index.html 內分資料、規則、畫面三區；畫面依模式切換 iPad 與大屏；存檔仍寫 edtech-board-certs 給首頁與證書讀">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor" text-anchor="middle">
+<rect x="10" y="10" width="560" height="180" rx="8" fill="none" stroke="currentColor" stroke-dasharray="6 4"/>
+<text x="290" y="32">board/index.html（單一檔，內嵌 CSS／JS）</text>
+<rect x="30" y="60" width="150" height="56" rx="6" fill="#1f5f8b"/><text x="105" y="84" fill="#fff">資料</text><text x="105" y="102" fill="#fff" font-size="12">站點、任務、提示</text>
+<rect x="210" y="60" width="150" height="56" rx="6" fill="#2e7d4f"/><text x="285" y="84" fill="#fff">規則</text><text x="285" y="102" fill="#fff" font-size="12">走格、必停、計分</text>
+<rect x="390" y="60" width="160" height="56" rx="6" fill="#6b3fa0"/><text x="470" y="84" fill="#fff">畫面</text><text x="470" y="102" fill="#fff" font-size="12">?mode=solo｜class</text>
+<line x1="180" y1="88" x2="206" y2="88" stroke="currentColor" marker-end="url(#ar3)"/>
+<line x1="360" y1="88" x2="386" y2="88" stroke="currentColor" marker-end="url(#ar3)"/>
+<rect x="210" y="136" width="150" height="40" rx="6" fill="none" stroke="currentColor"/><text x="285" y="161">localStorage</text>
+<line x1="285" y1="116" x2="285" y2="132" stroke="currentColor" marker-end="url(#ar3)"/>
+<rect x="640" y="40" width="240" height="40" rx="6" fill="none" stroke="currentColor"/><text x="760" y="65">certificate.js（證書）</text>
+<rect x="640" y="100" width="240" height="40" rx="6" fill="none" stroke="currentColor"/><text x="760" y="125">island/data.js（首頁）</text>
+<rect x="640" y="150" width="240" height="40" rx="6" fill="none" stroke="currentColor"/><text x="760" y="175">list.html（清單）</text>
+<path d="M360 156 H600 V60 H636" fill="none" stroke="currentColor" marker-end="url(#ar3)"/>
+<path d="M600 120 H636" fill="none" stroke="currentColor" marker-end="url(#ar3)"/>
+<path d="M600 156 V170 H636" fill="none" stroke="currentColor" marker-end="url(#ar3)"/>
+<text x="760" y="214" font-size="12">三者都讀 stars／coins（欄位保留）</text>
+</g>
+</svg>
+<figcaption>MVP 不新增外部 JS，以免撞到 CANVAS_PROMPT 單檔規定和 verify-canvas 白名單；之後拆檔時再一起改規範。</figcaption>
+</figure>
+</div></section>
+
+<section class="s3" id="ms"><h2>里程碑：先看畫面再動工</h2><div class="body steps">
+<div><i class="ok">M0 ✔</i><span>方向定案：三家詰問＋4 項裁決（12-13）</span></div>
+<div><i>M1</i><span>本計畫頁給你看，有要改的先改</span></div>
+<div><i>M2</i><span>三個設計 skill 各出一版 mockup（真字型：Bpmf Huninn 注音），你選一版 → 寫設計規範</span></div>
+<div><i>M3</i><span>森林區 MVP：10 格、4 必停站、2 種點選任務、機會命運卡各 6 張、小遊戲 2 個（打病毒蟲、接橡果）、語音＋注音、三段鷹架、iPad＋大屏模式；順手修連點刷金幣、beacon.js 驗收、對比、viewport</span></div>
+<div><i>M4</i><span>試教驗收（見下一段），依結果調整格數、提示、節奏</span></div>
+<div><i>M5</i><span>海洋區比照改版＋手機直立版；評估要不要拆共用檔</span></div>
+</div></section>
+
+<section class="s2" id="qa"><h2>驗收：技術、課堂、個別學習三層都要看</h2><div class="body">
+<div class="big">
+<div><b>技術</b>真的 iPad Safari 與教室大屏：語音、靜音鍵、切分頁回來、快速連點防重入、舊存檔還在、後排看得清楚、沒有 console 錯誤</div>
+<div><b>課堂參與</b>每回合實際作答人數、等待時間、老師介入次數、完成率、主動重玩</div>
+<div><b>個別學習</b>座號配對前測／後測、沒看過的新情境題、一週後延後測；第一次答對率、提示後修正率</div>
+</div>
+<p class="note">80%、85% 這類門檻只當暫定目標，試教前先寫下來，不事後挑指標。</p>
+</div></section>
+
+<section class="s5" id="risk"><h2>風險與待確認</h2><div class="body">
+<ul>
+<li>學校 iPad／舊 Windows 可能沒有好的 zh-TW 語音；不行就改短錄音檔，要先放寬「不用外部音檔」規定</li>
+<li>教室大屏實際是觸控電視還是單槍投影、有沒有喇叭，影響大屏模式的操作方式</li>
+<li>新題目要重跑注音字型子集，破音字依教育部《重編國語辭典修訂本》核對</li>
+<li>大屏手勢要有安全距離和座位版，照顧行動不便或內向的孩子</li>
+<li>拿掉「加步數」後孩子會不會覺得不刺激，要靠機會命運卡、小遊戲和支線選擇補，試教時觀察</li>
+<li>小遊戲會讓單一 HTML 變大；超過約 2000 行就提早評估拆檔（要同步改單檔規定與驗收白名單）</li>
+<li>小遊戲太好玩可能讓孩子只想衝小遊戲、或吃掉上課時間：每場限時、一局最多觸發 3 次，老師可在大屏模式關掉</li>
+<li>研究報告被推翻的外推（Siegler 數感、合作學習年齡、未查證的尺寸與門檻）要回頭標註；報告與本頁都還沒 commit</li>
+</ul>
+<p class="note">原始紀錄：D:\agent\core\debates\2026-12-13-edtech-board-revamp\summary.md</p>
+</div></section>
+
+</main></body></html>

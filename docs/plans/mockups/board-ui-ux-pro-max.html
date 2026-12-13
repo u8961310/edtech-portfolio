@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資訊大富翁・森林區改版設計稿（ui-ux-pro-max 版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Bpmf Huninn';src:url('fonts/bpmf-huninn-board.woff2') format('woff2');font-display:swap}
+:root{
+  --ink:#26301F;--cream:#FFF3D6;--cream2:#F6E2B3;--felt:#5C9F5E;--felt-d:#2E6B43;
+  --wood:#A9774A;--wood-d:#6B4524;--wood-dd:#4A2E16;
+  --blue:#1F5F8B;--blue-d:#133F5C;--brick:#C23B22;--gold:#F2B632;--purple:#7A4FB5;--orange:#E8731F;
+  --ok:#237A41;--amber:#A8530A;--line:#5A3E22;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#7E8588;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;color:var(--ink);overflow:hidden}
+.bp{font-family:'Bpmf Huninn','Noto Sans TC',sans-serif;font-weight:400;line-height:1.35}
+#tabs{position:fixed;top:0;left:0;right:0;height:56px;background:#2B3135;display:flex;gap:8px;align-items:center;padding:0 12px;z-index:50;overflow-x:auto}
+#tabs button{flex:none;height:38px;padding:0 14px;border:0;border-radius:8px;background:#46515A;color:#fff;font:700 15px 'Noto Sans TC',sans-serif;cursor:pointer;transition:background .2s}
+#tabs button:hover{background:#5C6A75}
+#tabs button.on{background:var(--gold);color:var(--ink)}
+#tabs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tabs small{font-weight:500;opacity:.85;margin-left:6px;font-size:12px}
+#stage{position:absolute;top:56px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+.frame{position:relative;display:none;overflow:hidden;box-shadow:0 12px 44px rgba(0,0,0,.5);background:#000}
+.frame.on{display:block}
+.scr{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.abs{position:absolute}
+svg{display:block}
+
+/* 共用元件 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 28px;border-radius:20px;border:0;background:var(--blue);color:#fff;font:900 26px 'Noto Sans TC',sans-serif;box-shadow:0 7px 0 var(--blue-d);cursor:pointer;text-decoration:none;transition:transform .15s}
+.btn:active{transform:translateY(4px);box-shadow:0 3px 0 var(--blue-d)}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 7px 0 #A8741A}
+.btn.ghost{background:var(--cream);color:var(--ink);box-shadow:0 7px 0 #B79B63;border:3px solid var(--line)}
+.sticker{background:var(--cream);border:4px solid var(--line);border-radius:24px;box-shadow:0 8px 0 rgba(60,35,10,.28)}
+.wood{background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 120px),
+  linear-gradient(#B98558,#9A6A3F)}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 16px;font-weight:900}
+.topbar{position:absolute;left:0;top:0;right:0;height:88px;border-bottom:6px solid var(--wood-dd);display:flex;align-items:center;padding:0 20px;gap:20px;z-index:5}
+.topbar h1{font-size:44px;font-weight:900;color:#FFF8E6;text-shadow:0 3px 0 var(--wood-dd);letter-spacing:2px}
+.seg{display:inline-flex;border:3px solid var(--wood-dd);border-radius:14px;overflow:hidden;background:var(--cream)}
+.seg span{padding:0 14px;height:46px;display:flex;align-items:center;font:700 18px 'Noto Sans TC';cursor:pointer;color:var(--ink)}
+.seg span.on{background:var(--blue);color:#fff}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.75}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pop{transform-origin:50% 50%;animation:pop 1.2s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.12) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 畫面 1 */
+#s1{background:linear-gradient(#C69260,#A9774A)}
+.panel{position:absolute;left:884px;width:276px}
+.panel .sticker{padding:12px 14px}
+.panel h3{font-size:25px;font-weight:900;line-height:1.25}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px 8px;margin-top:6px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;font-weight:700;border-radius:14px;padding:4px 0 2px;text-align:center;line-height:1.2}
+.slot.empty{border:3px dashed #8E7A52;color:#5A4A2A;background:rgba(255,255,255,.35)}
+
+/* 畫面 2/3 */
+#s2,#s3{background:linear-gradient(#E6F3D2,#CFE6B5)}
+.opt{position:absolute;width:495px;height:480px;border-radius:36px;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;box-shadow:0 12px 0 rgba(60,35,10,.3)}
+.opt .bp{font-size:72px;color:var(--ink)}
+.cd{width:150px;height:150px;border-radius:50%;background:var(--cream);border:6px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:104px;font-weight:900;box-shadow:0 8px 0 rgba(60,35,10,.28)}
+
+/* 畫面 4 */
+#s4{background:linear-gradient(#C69260,#A9774A)}
+.card{position:absolute;border-radius:28px;border:6px solid var(--line);box-shadow:0 12px 0 rgba(40,20,5,.35);overflow:hidden}
+.cbtn{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:20px;border:4px solid var(--line);font-weight:400;cursor:pointer;color:var(--ink);box-shadow:0 6px 0 rgba(40,20,5,.3)}
+
+/* 畫面 5 */
+#s5{background:linear-gradient(#BFE2A8,#8CC577)}
+/* 畫面 6 */
+#s6{background:linear-gradient(#C69260,#A9774A)}
+</style>
+</head>
+<body>
+
+<!-- ============ 共用 SVG 素材 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="starp" d="M60 14 63.8 24.7 75.2 25.1 66.2 32 69.4 42.9 60 36.5 50.6 42.9 53.8 32 44.8 25.1 56.2 24.7Z"/>
+  <radialGradient id="gBug" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F59AAC"/><stop offset="1" stop-color="#D4506C"/></radialGradient>
+  <radialGradient id="gBub" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#9ED6F5" stop-opacity=".55"/></radialGradient>
+
+  <!-- 主角：小刺蝟 -->
+  <symbol id="hog" viewBox="0 0 120 130">
+    <ellipse cx="60" cy="124" rx="42" ry="6" fill="#000" opacity=".18"/>
+    <path d="M8 86 L2 66 L18 70 L12 48 L30 58 L30 34 L46 48 L56 24 L66 46 L82 28 L84 50 L100 38 L98 58 L116 54 L106 74 L118 88 Q118 118 60 118 Q2 118 8 86Z" fill="#5E3F25"/>
+    <path d="M18 80 L14 66 L24 70 L22 54 L34 62 L36 44 L46 56 L56 38 L64 56 L78 42 L80 58 L92 50 L92 66 L104 64 L98 80Z" fill="#8A6038"/>
+    <ellipse cx="42" cy="118" rx="14" ry="7" fill="#C98F55" stroke="#8A5A2B" stroke-width="2"/>
+    <ellipse cx="80" cy="118" rx="14" ry="7" fill="#C98F55" stroke="#8A5A2B" stroke-width="2"/>
+    <circle cx="30" cy="66" r="11" fill="#F6D7A8" stroke="#8A5A2B" stroke-width="3"/><circle cx="30" cy="66" r="5" fill="#F2A9A0"/>
+    <circle cx="90" cy="66" r="11" fill="#F6D7A8" stroke="#8A5A2B" stroke-width="3"/><circle cx="90" cy="66" r="5" fill="#F2A9A0"/>
+    <ellipse cx="60" cy="90" rx="40" ry="31" fill="#F6D7A8" stroke="#8A5A2B" stroke-width="3"/>
+    <path d="M30 76 Q60 48 90 76 Q76 66 60 68 Q44 66 30 76Z" fill="#5E3F25"/>
+    <path d="M36 70 Q60 54 84 70" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="60" cy="98" rx="14" ry="10" fill="#FFF0D6"/>
+    <ellipse cx="60" cy="93" rx="6.5" ry="4.8" fill="#3B2A20"/><ellipse cx="58" cy="91.5" rx="2" ry="1.2" fill="#fff" opacity=".8"/>
+    <path d="M30 108 Q60 122 90 108 L92 117 Q60 131 28 117Z" fill="#3F9457" stroke="#1F5A33" stroke-width="2"/>
+    <path d="M60 119 Q71 112 77 123 Q66 131 60 119Z" fill="#5FB36A" stroke="#1F5A33" stroke-width="2"/>
+  </symbol>
+  <symbol id="f-happy" viewBox="0 0 120 130">
+    <g stroke="#2A1A10" stroke-width="4.5" fill="none" stroke-linecap="round"><path d="M37 86 Q45 75 53 86"/><path d="M67 86 Q75 75 83 86"/></g>
+    <ellipse cx="33" cy="97" rx="7" ry="4.5" fill="#F28B82" opacity=".75"/><ellipse cx="87" cy="97" rx="7" ry="4.5" fill="#F28B82" opacity=".75"/>
+    <path d="M50 103 Q60 118 70 103Z" fill="#B23A3A" stroke="#2A1A10" stroke-width="2.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="f-hope" viewBox="0 0 120 130">
+    <g class="blink"><ellipse cx="45" cy="85" rx="7" ry="8.5" fill="#2A1A10"/><ellipse cx="75" cy="85" rx="7" ry="8.5" fill="#2A1A10"/>
+    <circle cx="47.5" cy="82" r="2.8" fill="#fff"/><circle cx="77.5" cy="82" r="2.8" fill="#fff"/><circle cx="43" cy="88" r="1.4" fill="#fff"/><circle cx="73" cy="88" r="1.4" fill="#fff"/></g>
+    <g stroke="#2A1A10" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M37 73 Q45 67 53 71"/><path d="M67 71 Q75 67 83 73"/><path d="M53 105 Q60 111 67 105"/></g>
+    <ellipse cx="33" cy="97" rx="7" ry="4.5" fill="#F28B82" opacity=".7"/><ellipse cx="87" cy="97" rx="7" ry="4.5" fill="#F28B82" opacity=".7"/>
+  </symbol>
+  <symbol id="f-worry" viewBox="0 0 120 130">
+    <g class="blink"><ellipse cx="45" cy="86" rx="7.5" ry="9" fill="#2A1A10"/><ellipse cx="75" cy="86" rx="7.5" ry="9" fill="#2A1A10"/>
+    <circle cx="47.5" cy="83" r="3.2" fill="#fff"/><circle cx="77.5" cy="83" r="3.2" fill="#fff"/><circle cx="43" cy="89" r="1.5" fill="#fff"/><circle cx="73" cy="89" r="1.5" fill="#fff"/></g>
+    <g stroke="#2A1A10" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M36 75 L53 68"/><path d="M67 68 L84 75"/><path d="M52 106 Q60 100 68 106"/></g>
+    <path d="M98 60 Q105 71 98 78 Q91 71 98 60Z" fill="#9AD0F2" stroke="#2F6E9E" stroke-width="2"/>
+  </symbol>
+  <symbol id="hog-happy" viewBox="0 0 120 130"><use href="#hog" width="120" height="130"/><use href="#f-happy" width="120" height="130"/></symbol>
+  <symbol id="hog-hope" viewBox="0 0 120 130"><use href="#hog" width="120" height="130"/><use href="#f-hope" width="120" height="130"/></symbol>
+  <symbol id="hog-worry" viewBox="0 0 120 130"><use href="#hog" width="120" height="130"/><use href="#f-worry" width="120" height="130"/></symbol>
+  <symbol id="leafhat" viewBox="0 0 120 130">
+    <path d="M30 70 Q58 4 104 38 Q84 74 30 70Z" fill="#5FB36A" stroke="#1F5A33" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M38 66 Q66 46 98 40" fill="none" stroke="#1F5A33" stroke-width="3" stroke-linecap="round"/>
+    <path d="M52 56 Q56 44 62 40 M70 52 Q74 42 82 40" fill="none" stroke="#2F7A47" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M40 30 Q48 22 56 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  </symbol>
+
+  <!-- 松鼠 -->
+  <symbol id="squirrel" viewBox="0 0 110 120">
+    <ellipse cx="55" cy="114" rx="34" ry="5" fill="#000" opacity=".16"/>
+    <path d="M68 104 Q112 96 102 52 Q98 22 74 28 Q92 50 76 74Z" fill="#C9783A" stroke="#7A4018" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M80 36 Q96 44 90 66" fill="none" stroke="#F0B27A" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="50" cy="88" rx="25" ry="27" fill="#D68846" stroke="#7A4018" stroke-width="3"/>
+    <ellipse cx="46" cy="94" rx="14" ry="18" fill="#F6D7A8"/>
+    <path d="M28 40 L24 12 L44 28Z M66 30 L74 10 L78 38Z" fill="#D68846" stroke="#7A4018" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="48" cy="48" r="25" fill="#D68846" stroke="#7A4018" stroke-width="3"/>
+    <ellipse cx="48" cy="56" rx="15" ry="11" fill="#F6D7A8"/>
+    <circle cx="39" cy="44" r="4.5" fill="#2A1A10"/><circle cx="58" cy="44" r="4.5" fill="#2A1A10"/><circle cx="40.5" cy="42.5" r="1.5" fill="#fff"/><circle cx="59.5" cy="42.5" r="1.5" fill="#fff"/>
+    <ellipse cx="48" cy="54" rx="4" ry="3" fill="#3B2A20"/><path d="M42 60 Q48 66 54 60" fill="none" stroke="#2A1A10" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="32" cy="55" rx="5" ry="3.5" fill="#F28B82" opacity=".7"/><ellipse cx="64" cy="55" rx="5" ry="3.5" fill="#F28B82" opacity=".7"/>
+    <ellipse cx="46" cy="96" rx="9" ry="10" fill="#B8803F" stroke="#5A3A1C" stroke-width="2.5"/><path d="M36 92 Q46 84 56 92Z" fill="#7A4E2A" stroke="#5A3A1C" stroke-width="2.5"/>
+  </symbol>
+  <!-- 貓頭鷹 -->
+  <symbol id="owl" viewBox="0 0 110 120">
+    <ellipse cx="55" cy="114" rx="32" ry="5" fill="#000" opacity=".16"/>
+    <path d="M22 40 L26 10 L46 28Z M88 40 L84 10 L64 28Z" fill="#8A6038" stroke="#4E3320" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="55" cy="68" rx="40" ry="44" fill="#9A6D40" stroke="#4E3320" stroke-width="3"/>
+    <ellipse cx="55" cy="82" rx="26" ry="29" fill="#EBCFA2"/>
+    <path d="M42 76 Q47 82 52 76 M58 76 Q63 82 68 76 M46 92 Q51 98 56 92 M62 92 Q67 98 72 92" fill="none" stroke="#B88A55" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M16 66 Q8 90 24 104 Q30 84 28 64Z M94 66 Q102 90 86 104 Q80 84 82 64Z" fill="#7A5230" stroke="#4E3320" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="39" cy="48" r="17" fill="#FFF8E6" stroke="#4E3320" stroke-width="3"/><circle cx="71" cy="48" r="17" fill="#FFF8E6" stroke="#4E3320" stroke-width="3"/>
+    <g class="blink"><circle cx="40" cy="50" r="8" fill="#2A1A10"/><circle cx="70" cy="50" r="8" fill="#2A1A10"/><circle cx="43" cy="47" r="2.8" fill="#fff"/><circle cx="73" cy="47" r="2.8" fill="#fff"/></g>
+    <path d="M55 54 L47 68 L63 68Z" fill="#F2A33A" stroke="#8A4B00" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M44 110 L40 118 M48 110 L48 118 M62 110 L62 118 M66 110 L70 118" stroke="#F2A33A" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <!-- 病毒蟲 -->
+  <symbol id="bug" viewBox="0 0 100 104">
+    <g stroke="#8C2F4A" stroke-width="7" stroke-linecap="round"><path d="M76 52L92 52M68.4 70.4L79.7 81.7M50 78L50 94M31.6 70.4L20.3 81.7M24 52L8 52M31.6 33.6L20.3 22.3M50 26L50 10M68.4 33.6L79.7 22.3"/></g>
+    <g fill="#F2B632" stroke="#8C2F4A" stroke-width="3"><circle cx="92" cy="52" r="5"/><circle cx="79.7" cy="81.7" r="5"/><circle cx="50" cy="94" r="5"/><circle cx="20.3" cy="81.7" r="5"/><circle cx="8" cy="52" r="5"/><circle cx="20.3" cy="22.3" r="5"/><circle cx="50" cy="10" r="5"/><circle cx="79.7" cy="22.3" r="5"/></g>
+    <circle cx="50" cy="52" r="30" fill="url(#gBug)" stroke="#8C2F4A" stroke-width="3.5"/>
+    <ellipse cx="38" cy="36" rx="9" ry="5" fill="#fff" opacity=".45" transform="rotate(-30 38 36)"/>
+    <g class="blink"><circle cx="40" cy="48" r="8.5" fill="#FFF8E6" stroke="#5A1F32" stroke-width="2.5"/><circle cx="60" cy="48" r="8.5" fill="#FFF8E6" stroke="#5A1F32" stroke-width="2.5"/>
+    <circle cx="42" cy="50" r="4.2" fill="#2A1A10"/><circle cx="62" cy="50" r="4.2" fill="#2A1A10"/></g>
+    <path d="M31 38 L46 42 M69 38 L54 42" stroke="#5A1F32" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M37 62 Q50 74 63 62Z" fill="#5A1F32" stroke="#5A1F32" stroke-width="2" stroke-linejoin="round"/><path d="M42 63 L42 67 M50 64 L50 70 M58 63 L58 67" stroke="#FFF8E6" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bug-dizzy" viewBox="0 0 100 104">
+    <g stroke="#8C2F4A" stroke-width="7" stroke-linecap="round"><path d="M76 52L92 52M68.4 70.4L79.7 81.7M50 78L50 94M31.6 70.4L20.3 81.7M24 52L8 52M31.6 33.6L20.3 22.3M50 26L50 10M68.4 33.6L79.7 22.3"/></g>
+    <g fill="#F2B632" stroke="#8C2F4A" stroke-width="3"><circle cx="92" cy="52" r="5"/><circle cx="79.7" cy="81.7" r="5"/><circle cx="50" cy="94" r="5"/><circle cx="20.3" cy="81.7" r="5"/><circle cx="8" cy="52" r="5"/><circle cx="20.3" cy="22.3" r="5"/><circle cx="50" cy="10" r="5"/><circle cx="79.7" cy="22.3" r="5"/></g>
+    <circle cx="50" cy="52" r="30" fill="url(#gBug)" stroke="#8C2F4A" stroke-width="3.5"/>
+    <g fill="none" stroke="#5A1F32" stroke-width="3" stroke-linecap="round"><path d="M40 48 m-1 0 a2 2 0 1 1 2 2 a5 5 0 1 1 -6 -5 a8 8 0 1 1 12 8"/><path d="M60 48 m-1 0 a2 2 0 1 1 2 2 a5 5 0 1 1 -6 -5 a8 8 0 1 1 12 8"/></g>
+    <ellipse cx="50" cy="66" rx="6" ry="7" fill="#5A1F32"/>
+  </symbol>
+  <symbol id="folder" viewBox="0 0 100 90">
+    <ellipse cx="50" cy="84" rx="38" ry="5" fill="#000" opacity=".18"/>
+    <path d="M8 22 Q8 14 16 14 H38 L46 24 H84 Q92 24 92 32 V72 Q92 80 84 80 H16 Q8 80 8 72Z" fill="#3F86C2" stroke="#173F63" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="16" y="30" width="68" height="40" rx="4" fill="#FFF8E6" stroke="#173F63" stroke-width="2.5"/>
+    <path d="M8 40 H92 V72 Q92 80 84 80 H16 Q8 80 8 72Z" fill="#5BA3DC" stroke="#173F63" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="70" cy="62" r="13" fill="#237A41" stroke="#FFF8E6" stroke-width="3"/><path d="M63 62 L68 67 L77 57" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- 格子 -->
+  <symbol id="t-stop" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="113" rx="50" ry="6" fill="#000" opacity=".22"/>
+    <path d="M12 100 V40 Q12 12 60 12 Q108 12 108 40 V100 Q108 108 100 108 H20 Q12 108 12 100Z" transform="translate(0,6)" fill="#5A3A1C"/>
+    <path d="M12 100 V40 Q12 12 60 12 Q108 12 108 40 V100 Q108 108 100 108 H20 Q12 108 12 100Z" fill="#EFE3C6" stroke="#5A3A1C" stroke-width="4"/>
+    <path d="M20 44 Q20 22 60 22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <rect x="30" y="58" width="60" height="42" fill="#D9A066" stroke="#6B4524" stroke-width="3"/>
+    <path d="M42 58 V100 M54 58 V100 M66 58 V100 M78 58 V100" stroke="#B57D45" stroke-width="2"/>
+    <path d="M52 100 V82 Q60 72 68 82 V100Z" fill="#5A3A1C"/><circle cx="64" cy="90" r="1.8" fill="#F2B632"/>
+    <polygon points="20,62 60,28 100,62" fill="#C23B22" stroke="#7E2514" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M30 58 L58 34" stroke="#EE7B62" stroke-width="3" stroke-linecap="round"/>
+    <path d="M60 28 V14" stroke="#5A3A1C" stroke-width="3"/><polygon points="60,14 78,19 60,25" fill="#F2B632" stroke="#8A5A00" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="t-chance" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="114" rx="40" ry="5" fill="#000" opacity=".22"/>
+    <path d="M60 8 L112 60 L60 112 L8 60Z" transform="translate(0,6)" fill="#8A5A00" stroke="#8A5A00" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M60 8 L112 60 L60 112 L8 60Z" fill="#F7C948" stroke="#8A5A00" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M30 50 L60 20" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    <path d="M36 62 Q36 42 60 42 Q84 42 84 62Z" fill="#A9743A" stroke="#4A2E12" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="36" y="60" width="48" height="28" rx="4" fill="#8B5A2B" stroke="#4A2E12" stroke-width="3"/>
+    <rect x="55" y="42" width="10" height="46" fill="#FFE08A" stroke="#4A2E12" stroke-width="2.5"/>
+    <circle cx="60" cy="70" r="5" fill="#FFF3D6" stroke="#4A2E12" stroke-width="2.5"/>
+    <path d="M94 24 L97 32 L105 35 L97 38 L94 46 L91 38 L83 35 L91 32Z" fill="#fff" stroke="#8A5A00" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="t-fate" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="114" rx="42" ry="5" fill="#000" opacity=".22"/>
+    <circle cx="60" cy="68" r="50" fill="#3B1F66"/>
+    <circle cx="60" cy="60" r="50" fill="#8E63C7" stroke="#3B1F66" stroke-width="4"/>
+    <path d="M24 44 Q36 22 58 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <path d="M50 70 V90 Q60 96 70 90 V70Z" fill="#FFF3D6" stroke="#3B1F66" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26 72 Q26 30 60 30 Q94 30 94 72Z" fill="#F4A6C3" stroke="#3B1F66" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="38" cy="58" r="5" fill="#fff"/><circle cx="84" cy="56" r="4" fill="#fff"/><circle cx="52" cy="40" r="3.5" fill="#fff"/><circle cx="78" cy="42" r="3" fill="#fff"/>
+    <circle cx="60" cy="56" r="13" fill="#FFF3D6" stroke="#3B1F66" stroke-width="2.5"/>
+    <text x="60" y="64" text-anchor="middle" font-family="Noto Sans TC,sans-serif" font-weight="900" font-size="22" fill="#3B1F66">?</text>
+  </symbol>
+  <symbol id="t-game" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="114" rx="42" ry="5" fill="#000" opacity=".22"/>
+    <polygon points="60,8 108,34 108,86 60,112 12,86 12,34" transform="translate(0,6)" fill="#8A430A" stroke="#8A430A" stroke-width="6" stroke-linejoin="round"/>
+    <polygon points="60,8 108,34 108,86 60,112 12,86 12,34" fill="#F28C28" stroke="#8A430A" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M22 36 L60 16" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <polygon points="60,36 28,84 92,84" fill="#FFF3D6" stroke="#5A3A1C" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="60,36 28,84 60,84" fill="#C23B22"/><polygon points="60,36 60,84 76,84" fill="#C23B22" opacity=".0"/>
+    <polygon points="60,36 44,84 52,84" fill="#FFF3D6" opacity=".0"/>
+    <polygon points="60,36 28,84 92,84" fill="none" stroke="#5A3A1C" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 84 L60 64 L70 84Z" fill="#5A3A1C"/>
+    <path d="M60 36 V22" stroke="#5A3A1C" stroke-width="3"/><polygon points="60,22 76,27 60,32" fill="#1F5F8B" stroke="#133F5C" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="26" y="84" width="68" height="7" rx="3" fill="#5A3A1C"/>
+  </symbol>
+  <symbol id="t-start" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="114" rx="44" ry="5" fill="#000" opacity=".22"/>
+    <circle cx="60" cy="68" r="48" fill="#1F4D2F"/>
+    <circle cx="60" cy="60" r="48" fill="#6DB56E" stroke="#1F4D2F" stroke-width="4"/>
+    <path d="M26 44 Q36 24 58 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+    <path d="M44 92 V26" stroke="#5A3A1C" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="44,28 92,42 44,58" fill="#F2B632" stroke="#8A5A00" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="44" cy="92" rx="14" ry="5" fill="#5A3A1C"/>
+  </symbol>
+  <symbol id="t-end" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="114" rx="46" ry="5" fill="#000" opacity=".22"/>
+    <rect x="10" y="16" width="100" height="100" rx="26" fill="#174F4F"/>
+    <rect x="10" y="10" width="100" height="100" rx="26" fill="#3AA0A0" stroke="#174F4F" stroke-width="4"/>
+    <use href="#starp" fill="#F2B632" stroke="#8A5A00" stroke-width="2.5" stroke-linejoin="round" transform="translate(0,-4)"/>
+    <path d="M24 90 Q42 82 60 90 Q78 82 96 90 V54 Q78 46 60 54 Q42 46 24 54Z" fill="#FFF3D6" stroke="#174F4F" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M60 54 V90" stroke="#174F4F" stroke-width="3"/><path d="M32 62 Q42 58 52 62 M32 72 Q42 68 52 72 M68 62 Q78 58 88 62 M68 72 Q78 68 88 72" stroke="#8FB7B7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 徽章 -->
+  <symbol id="i-key" viewBox="0 0 64 64">
+    <g stroke="#26301F" stroke-linecap="round" fill="none"><path d="M31 33 L54 56 M45 47 L51 41 M51 53 L57 47" stroke-width="12"/></g>
+    <g stroke="#F7C948" stroke-linecap="round" fill="none"><path d="M31 33 L54 56 M45 47 L51 41 M51 53 L57 47" stroke-width="6"/></g>
+    <circle cx="22" cy="24" r="14" fill="#F7C948" stroke="#26301F" stroke-width="3.5"/><circle cx="22" cy="24" r="5" fill="#FFF3D6" stroke="#26301F" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 64 64">
+    <path d="M32 5 L55 13 V32 Q55 50 32 59 Q9 50 9 32 V13Z" fill="#2F7FC1" stroke="#26301F" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M32 11 L49 17 V32 Q49 45 32 53Z" fill="#fff" opacity=".18"/>
+    <path d="M21 32 L29 41 L44 23" fill="none" stroke="#FFF3D6" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 64 64">
+    <path d="M5 32 Q32 8 59 32 Q32 56 5 32Z" fill="#FFF3D6" stroke="#26301F" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="11" fill="#3C9D6E" stroke="#26301F" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#26301F"/><circle cx="29" cy="29" r="2" fill="#fff"/>
+  </symbol>
+  <symbol id="medal" viewBox="0 0 100 110">
+    <polygon points="30,60 14,106 32,98 42,108 52,66" fill="#C23B22" stroke="#7E2514" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="70,60 86,106 68,98 58,108 48,66" fill="#1F5F8B" stroke="#133F5C" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="50" cy="46" r="42" fill="#F2B632" stroke="#8A5A00" stroke-width="4"/>
+    <circle cx="50" cy="46" r="32" fill="#FFF3D6" stroke="#8A5A00" stroke-width="3"/>
+    <path d="M24 30 Q34 14 52 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  </symbol>
+  <symbol id="m-key" viewBox="0 0 100 110"><use href="#medal" width="100" height="110"/><use href="#i-key" x="26" y="22" width="48" height="48"/></symbol>
+  <symbol id="m-shield" viewBox="0 0 100 110"><use href="#medal" width="100" height="110"/><use href="#i-shield" x="26" y="22" width="48" height="48"/></symbol>
+  <symbol id="m-eye" viewBox="0 0 100 110"><use href="#medal" width="100" height="110"/><use href="#i-eye" x="26" y="22" width="48" height="48"/></symbol>
+
+  <!-- 樹 -->
+  <symbol id="tree" viewBox="0 0 80 100">
+    <ellipse cx="40" cy="95" rx="26" ry="5" fill="#000" opacity=".18"/>
+    <rect x="34" y="58" width="12" height="36" rx="3" fill="#7A4E2A" stroke="#4A2E12" stroke-width="2.5"/>
+    <circle cx="40" cy="38" r="30" fill="#2F7A47" stroke="#1F4D2F" stroke-width="3"/>
+    <circle cx="28" cy="48" r="20" fill="#3F9457"/><circle cx="54" cy="32" r="17" fill="#5FB36A"/>
+    <path d="M22 28 Q30 16 42 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+  </symbol>
+  <symbol id="deadtree" viewBox="0 0 80 100">
+    <ellipse cx="40" cy="95" rx="26" ry="5" fill="#000" opacity=".18"/>
+    <path d="M34 94 L36 56 L26 40 L18 22 M36 56 L46 38 L58 26 M40 46 L36 28 M46 38 L54 16" fill="none" stroke="#6B5A47" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 94 L36 56 L26 40 L18 22 M36 56 L46 38 L58 26 M40 46 L36 28 M46 38 L54 16" fill="none" stroke="#9A8670" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60 80 L68 76 M14 80 L8 74" stroke="#9A8670" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="bush" viewBox="0 0 200 100">
+    <ellipse cx="100" cy="92" rx="92" ry="9" fill="#000" opacity=".2"/>
+    <circle cx="40" cy="62" r="34" fill="#2F7A47" stroke="#1F4D2F" stroke-width="3"/><circle cx="160" cy="62" r="34" fill="#2F7A47" stroke="#1F4D2F" stroke-width="3"/>
+    <circle cx="100" cy="48" r="42" fill="#3F9457" stroke="#1F4D2F" stroke-width="3"/>
+    <circle cx="66" cy="66" r="28" fill="#3F9457"/><circle cx="136" cy="64" r="28" fill="#3F9457"/>
+    <path d="M60 36 Q76 18 100 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+    <circle cx="70" cy="50" r="5" fill="#E8731F"/><circle cx="132" cy="44" r="5" fill="#E8731F"/><circle cx="104" cy="70" r="5" fill="#E8731F"/>
+  </symbol>
+  <symbol id="i-speaker" viewBox="0 0 48 48">
+    <path d="M6 18 H15 L27 8 V40 L15 30 H6Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M33 17 Q39 24 33 31 M38 11 Q48 24 38 37" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="paw" viewBox="0 0 40 40"><ellipse cx="20" cy="27" rx="9" ry="8"/><circle cx="8" cy="16" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="25" cy="9" r="4"/><circle cx="33" cy="16" r="4"/></symbol>
+
+  <!-- 卡背 -->
+  <symbol id="back-chance" viewBox="0 0 200 280">
+    <rect x="4" y="4" width="192" height="272" rx="20" fill="#F2B632" stroke="#8A5A00" stroke-width="6"/>
+    <rect x="18" y="18" width="164" height="244" rx="12" fill="none" stroke="#FFF3D6" stroke-width="4" stroke-dasharray="10 8"/>
+    <polygon points="100,52 168,140 100,228 32,140" fill="#FFE08A" stroke="#8A5A00" stroke-width="5" stroke-linejoin="round"/>
+    <use href="#t-chance" x="52" y="92" width="96" height="96"/>
+    <use href="#starp" fill="#FFF3D6" stroke="#8A5A00" stroke-width="2" transform="translate(-60 -20) scale(1)"/>
+    <use href="#starp" fill="#FFF3D6" stroke="#8A5A00" stroke-width="2" transform="translate(60 -20) scale(1)"/>
+  </symbol>
+  <symbol id="back-fate" viewBox="0 0 200 280">
+    <rect x="4" y="4" width="192" height="272" rx="20" fill="#7A4FB5" stroke="#3B1F66" stroke-width="6"/>
+    <rect x="18" y="18" width="164" height="244" rx="12" fill="none" stroke="#E4D6F6" stroke-width="4" stroke-dasharray="10 8"/>
+    <circle cx="100" cy="140" r="76" fill="#A98BD9" stroke="#3B1F66" stroke-width="5"/>
+    <use href="#t-fate" x="48" y="88" width="104" height="104"/>
+    <circle cx="40" cy="44" r="6" fill="#E4D6F6"/><circle cx="160" cy="44" r="6" fill="#E4D6F6"/><circle cx="40" cy="236" r="6" fill="#E4D6F6"/><circle cx="160" cy="236" r="6" fill="#E4D6F6"/>
+  </symbol>
+</defs></svg>
+
+<nav id="tabs" aria-label="畫面切換">
+  <button class="on" data-t="1">① 地圖主畫面<small>iPad 1180×820</small></button>
+  <button data-t="2">② 必停站挑戰<small>大屏 1920×1080</small></button>
+  <button data-t="3">③ 答對／答錯與提示<small>大屏 1920×1080</small></button>
+  <button data-t="4">④ 機會卡／命運卡<small>iPad 1180×820</small></button>
+  <button data-t="5">⑤ 小遊戲：打病毒蟲<small>iPad 1180×820</small></button>
+  <button data-t="6">⑥ 結算<small>iPad 1180×820</small></button>
+</nav>
+
+<main id="stage">
+
+<!-- ================= 1 地圖主畫面 ================= -->
+<div class="frame on" data-w="1180" data-h="820" id="f1">
+<section class="scr" id="s1" style="width:1180px;height:820px">
+  <svg id="mapsvg" class="abs" style="left:0;top:0" width="1180" height="820" viewBox="0 0 1180 820"></svg>
+  <header class="topbar wood">
+    <a class="btn" href="../../index.html" style="min-height:64px;padding:0 22px;font-size:24px">🏠 首頁</a>
+    <h1>森林大冒險</h1>
+    <div style="flex:1"></div>
+    <span style="font:700 18px 'Noto Sans TC';color:#FFF8E6">模式：</span>
+    <div class="seg" role="group" aria-label="模式切換（示意）"><span class="on">iPad</span><span>大屏</span></div>
+  </header>
+  <aside class="panel" style="top:104px">
+    <div class="sticker" style="height:150px">
+      <h3>森林修復 2／4</h3>
+      <svg width="246" height="84" viewBox="0 0 246 84" style="margin-top:6px">
+        <use href="#tree" x="0" y="0" width="64" height="80"/><use href="#tree" x="62" y="0" width="64" height="80"/>
+        <use href="#deadtree" x="124" y="0" width="64" height="80"/><use href="#deadtree" x="184" y="0" width="64" height="80"/>
+      </svg>
+    </div>
+    <div class="sticker" style="margin-top:14px;height:268px">
+      <h3>技能印章 2／4</h3>
+      <div class="slots">
+        <div class="slot"><svg width="62" height="68" viewBox="0 0 100 110"><use href="#m-key" width="100" height="110"/></svg>密碼小達人</div>
+        <div class="slot"><svg width="62" height="68" viewBox="0 0 100 110"><use href="#m-shield" width="100" height="110"/></svg>個資守門員</div>
+        <div class="slot empty"><svg width="62" height="68" viewBox="0 0 100 110"><circle cx="50" cy="46" r="36" fill="none" stroke="#8E7A52" stroke-width="5" stroke-dasharray="9 7"/><text x="50" y="62" text-anchor="middle" font-size="44" font-weight="900" fill="#8E7A52" font-family="Noto Sans TC">?</text></svg>還沒拿到</div>
+        <div class="slot empty"><svg width="62" height="68" viewBox="0 0 100 110"><circle cx="50" cy="46" r="36" fill="none" stroke="#8E7A52" stroke-width="5" stroke-dasharray="9 7"/><text x="50" y="62" text-anchor="middle" font-size="44" font-weight="900" fill="#8E7A52" font-family="Noto Sans TC">?</text></svg>還沒拿到</div>
+      </div>
+    </div>
+    <div class="sticker" style="margin-top:14px;padding:10px 14px">
+      <p class="bp" style="font-size:28px;text-align:center">出發去森林冒險！</p>
+    </div>
+    <button class="btn" style="width:100%;margin-top:16px;min-height:92px;font-size:36px;gap:14px;border-radius:26px">
+      <svg width="58" height="58" viewBox="0 0 58 58"><rect x="4" y="4" width="50" height="50" rx="12" fill="#FFF3D6" stroke="#133F5C" stroke-width="3.5"/><g fill="#26301F"><circle cx="17" cy="17" r="5"/><circle cx="41" cy="17" r="5"/><circle cx="29" cy="29" r="5"/><circle cx="17" cy="41" r="5"/><circle cx="41" cy="41" r="5"/></g></svg>擲骰子</button>
+  </aside>
+</section>
+</div>
+
+<!-- ================= 2 必停站挑戰 ================= -->
+<div class="frame" data-w="1920" data-h="1080" id="f2">
+<section class="scr" id="s2" style="width:1920px;height:1080px">
+  <!-- 背景樹 -->
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+    <use href="#tree" x="-30" y="780" width="200" height="250" opacity=".55"/><use href="#tree" x="1760" y="800" width="190" height="238" opacity=".55"/>
+  </svg>
+  <!-- 標題列 -->
+  <div class="abs" style="left:80px;top:22px;display:flex;align-items:center;gap:24px">
+    <svg width="104" height="104" viewBox="0 0 120 120"><use href="#t-stop" width="120" height="120"/></svg>
+    <h1 style="font-size:72px;font-weight:900;letter-spacing:3px">必停 2：個資</h1>
+  </div>
+  <button class="btn abs" style="right:80px;top:30px;min-height:96px;padding:0 40px;border-radius:48px;font-size:36px;gap:16px" aria-label="唸出題目">
+    <svg width="52" height="52" viewBox="0 0 48 48"><use href="#i-speaker" width="48" height="48"/></svg>🔊 聽題目</button>
+  <!-- 題目 -->
+  <div class="sticker abs" style="left:80px;top:150px;width:1760px;height:138px;display:flex;align-items:center;justify-content:center">
+    <p class="bp" style="font-size:76px">網路上有陌生人，問你家住址。</p>
+  </div>
+  <!-- 情境插圖 -->
+  <div class="sticker abs" style="left:80px;top:316px;width:700px;height:480px;overflow:hidden;background:#E9F3DD">
+    <svg width="692" height="472" viewBox="0 0 692 472">
+      <rect width="692" height="472" fill="#E9F3DD"/>
+      <g transform="translate(14,14)">
+        <rect x="10" y="10" width="440" height="420" rx="38" fill="#2D3A33"/>
+        <rect x="30" y="30" width="400" height="380" rx="20" fill="#F7F3E6"/>
+        <rect x="30" y="30" width="400" height="74" rx="20" fill="#D9E4D6"/><rect x="30" y="80" width="400" height="24" fill="#D9E4D6"/>
+        <circle cx="76" cy="68" r="26" fill="#8E978F"/><circle cx="76" cy="60" r="9" fill="#E6EAE5"/><path d="M58 84 Q76 66 94 84Z" fill="#E6EAE5"/>
+        <text x="118" y="80" font-size="30" font-weight="900" fill="#26301F" font-family="Noto Sans TC">陌生人</text>
+        <rect x="52" y="128" width="332" height="130" rx="26" fill="#E3E8EF" stroke="#8A97A8" stroke-width="3"/>
+        <path d="M70 258 L56 290 L100 258Z" fill="#E3E8EF" stroke="#8A97A8" stroke-width="3" stroke-linejoin="round"/>
+        <text x="76" y="180" font-size="34" font-weight="700" fill="#26301F" font-family="Noto Sans TC">你好呀！</text>
+        <text x="76" y="228" font-size="34" font-weight="900" fill="#26301F" font-family="Noto Sans TC">你家住哪裡？</text>
+        <rect x="52" y="340" width="270" height="46" rx="23" fill="#fff" stroke="#8A97A8" stroke-width="3"/>
+        <circle cx="76" cy="363" r="4" fill="#8A97A8"/><circle cx="92" cy="363" r="4" fill="#8A97A8"/><circle cx="108" cy="363" r="4" fill="#8A97A8"/>
+        <circle cx="358" cy="363" r="23" fill="#1F5F8B"/><path d="M348 354 L370 363 L348 372 L352 363Z" fill="#fff"/>
+      </g>
+      <g class="bob"><svg x="468" y="150" width="206" height="223" viewBox="0 0 120 130"><use href="#hog-worry" width="120" height="130"/></svg></g>
+      <g font-family="Noto Sans TC" font-weight="900" text-anchor="middle">
+        <circle cx="498" cy="128" r="30" fill="#F2B632" stroke="#8A5A00" stroke-width="4"/><text x="498" y="141" font-size="40" fill="#26301F">?</text>
+        <circle cx="600" cy="92" r="24" fill="#F2B632" stroke="#8A5A00" stroke-width="4"/><text x="600" y="104" font-size="32" fill="#26301F">?</text>
+        <circle cx="650" cy="160" r="19" fill="#F2B632" stroke="#8A5A00" stroke-width="4"/><text x="650" y="171" font-size="26" fill="#26301F">?</text>
+      </g>
+    </svg>
+  </div>
+  <!-- 選項 A / B -->
+  <div class="opt" style="left:820px;top:316px;border:10px solid #2B64AD">
+    <svg width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="90" r="74" fill="#173F6E"/><circle cx="84" cy="84" r="74" fill="#2B64AD" stroke="#173F6E" stroke-width="5"/><text x="84" y="116" text-anchor="middle" font-size="96" font-weight="900" fill="#fff" font-family="Noto Sans TC">A</text></svg>
+    <p class="bp">告訴他</p>
+  </div>
+  <div class="opt" style="left:1345px;top:316px;border:10px solid #A8326C">
+    <svg width="168" height="168" viewBox="0 0 168 168"><polygon points="84,10 150,47 150,121 84,158 18,121 18,47" transform="translate(0,6)" fill="#6B1B44"/><polygon points="84,10 150,47 150,121 84,158 18,121 18,47" fill="#A8326C" stroke="#6B1B44" stroke-width="5" stroke-linejoin="round"/><text x="84" y="110" text-anchor="middle" font-size="96" font-weight="900" fill="#fff" font-family="Noto Sans TC">B</text></svg>
+    <p class="bp">告訴老師</p>
+  </div>
+  <!-- 倒數 -->
+  <div class="abs" style="left:80px;top:830px;display:flex;align-items:center;gap:22px">
+    <div class="cd">3</div><div class="cd">2</div><div class="cd" style="background:var(--gold)">1</div>
+    <div style="margin-left:10px;background:var(--brick);color:#fff;font-size:84px;font-weight:900;border-radius:36px;padding:6px 44px;box-shadow:0 8px 0 #7E2514;border:6px solid #7E2514">亮牌！</div>
+  </div>
+  <!-- 老師按鈕 -->
+  <div class="abs" style="right:80px;bottom:44px;display:flex;gap:24px">
+    <button class="btn ghost" style="min-height:92px;font-size:34px;padding:0 36px">抽座號</button>
+    <button class="btn ghost" style="min-height:92px;font-size:34px;padding:0 36px">💡 提示</button>
+  </div>
+  <div class="abs" style="left:80px;bottom:30px;font-size:26px;font-weight:700;color:#33411F;background:rgba(255,255,255,.55);border-radius:14px;padding:6px 18px">老師看：這站練什麼：不把個資給陌生人｜資E12</div>
+</section>
+</div>
+
+<!-- ================= 3 答對／答錯 ================= -->
+<div class="frame" data-w="1920" data-h="1080" id="f3">
+<section class="scr" id="s3" style="width:1920px;height:1080px">
+  <div class="abs" style="left:40px;top:14px;font-size:28px;font-weight:700;color:#33411F">同一畫面的兩種狀態並排縮小：左＝答對　右＝答錯＋提示第 1 階</div>
+  <!-- 答對 -->
+  <div class="abs" style="left:40px;top:62px;width:900px;height:970px;border-radius:40px;background:#DFF2CF;border:8px solid var(--ok);box-shadow:0 10px 0 rgba(30,70,30,.3);overflow:hidden">
+    <div class="abs" style="left:32px;top:26px;display:flex;align-items:center;gap:18px;background:var(--ok);color:#fff;border-radius:48px;padding:8px 36px 8px 14px;font-size:52px;font-weight:900">
+      <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M17 33 L28 44 L48 20" fill="none" stroke="#237A41" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>答對了！</div>
+    <svg class="abs" style="left:0;top:100px" width="884" height="500" viewBox="0 0 884 500">
+      <g class="spin"><g fill="#F2B632" opacity=".55" transform="translate(640 250)">
+        <polygon points="-18,-190 18,-190 0,0"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(30)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(60)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(90)"/>
+        <polygon points="-18,-190 18,-190 0,0" transform="rotate(120)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(150)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(180)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(210)"/>
+        <polygon points="-18,-190 18,-190 0,0" transform="rotate(240)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(270)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(300)"/><polygon points="-18,-190 18,-190 0,0" transform="rotate(330)"/></g></g>
+      <svg x="90" y="40" width="400" height="433" viewBox="0 0 120 130"><use href="#hog-happy" width="120" height="130"/></svg>
+      <g fill="#F2B632" stroke="#8A5A00" stroke-width="3"><use href="#starp" fill="#F2B632" transform="translate(40 40) scale(2.2)"/><use href="#starp" fill="#F2B632" transform="translate(300 -10) scale(1.6)"/><use href="#starp" fill="#F2B632" transform="translate(-10 260) scale(1.6)"/></g>
+      <svg class="pop" x="500" y="100" width="280" height="308" viewBox="0 0 100 110"><use href="#m-shield" width="100" height="110"/></svg>
+    </svg>
+    <div class="abs" style="left:490px;top:436px;width:360px;text-align:center"><span style="display:inline-block;background:var(--gold);border:4px solid #8A5A00;border-radius:28px;padding:6px 20px;font-size:36px;font-weight:900">獲得印章<br>🛡️ 個資守門員</span></div>
+    <div class="sticker abs" style="left:34px;top:620px;width:816px;height:130px;display:flex;align-items:center;justify-content:center;border-color:var(--ok)">
+      <p class="bp" style="font-size:62px">太棒！你保護自己！</p>
+    </div>
+    <div class="abs" style="left:34px;top:790px;display:flex;gap:24px"><button class="btn" style="min-height:96px;font-size:40px;padding:0 48px;border-radius:30px">下一站 ▶</button></div>
+  </div>
+  <!-- 答錯 -->
+  <div class="abs" style="left:980px;top:62px;width:900px;height:970px;border-radius:40px;background:#FBEBCB;border:8px solid var(--amber);box-shadow:0 10px 0 rgba(90,50,10,.3);overflow:hidden">
+    <div class="abs" style="left:32px;top:26px;display:flex;align-items:center;gap:18px;background:var(--amber);color:#fff;border-radius:48px;padding:8px 36px 8px 14px;font-size:52px;font-weight:900">
+      <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M20 20 L44 44 M44 20 L20 44" fill="none" stroke="#A8530A" stroke-width="8" stroke-linecap="round"/></svg>再想想看</div>
+    <svg class="abs" style="left:0;top:96px" width="884" height="360" viewBox="0 0 884 360">
+      <svg x="70" y="14" width="320" height="346" viewBox="0 0 120 130"><use href="#hog-worry" width="120" height="130"/></svg>
+      <g font-family="Noto Sans TC" font-weight="900" text-anchor="middle" fill="#A8530A"><text x="380" y="70" font-size="58">?</text><text x="420" y="130" font-size="40">?</text></g>
+      <svg x="520" y="40" width="270" height="295" viewBox="0 0 110 120"><use href="#owl" width="110" height="120"/></svg>
+      <path d="M470 60 Q440 40 470 20 Q520 0 560 24 Q620 6 650 40 Q690 50 660 82" fill="none" stroke="none"/>
+    </svg>
+    <div class="abs" style="left:540px;top:392px;width:290px;text-align:center;font-size:32px;font-weight:700;color:#4A2E12">貓頭鷹：給你小提示</div>
+    <div class="sticker abs" style="left:34px;top:470px;width:816px;height:122px;display:flex;align-items:center;justify-content:center;border-color:var(--amber)">
+      <p class="bp" style="font-size:58px">別擔心，再想想看！</p>
+    </div>
+    <div class="sticker abs" style="left:34px;top:620px;width:816px;height:200px;border-color:var(--blue);padding:14px 24px;background:#FFF8E6">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="19" r="13" fill="#F2B632" stroke="#8A5A00" stroke-width="3"/><rect x="17" y="31" width="12" height="9" rx="3" fill="#8E978F" stroke="#26301F" stroke-width="2.5"/><path d="M18 20 Q23 13 28 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <span style="font-size:34px;font-weight:900;color:var(--blue)">提示 第 1 階</span></div>
+      <p class="bp" style="font-size:44px">陌生人可能是壞人，先問老師。</p>
+    </div>
+    <div class="abs" style="left:34px;top:850px;display:flex;gap:24px"><button class="btn" style="min-height:84px;font-size:36px;padding:0 44px;border-radius:28px">再選一次</button><button class="btn ghost" style="min-height:84px;font-size:36px;padding:0 36px;border-radius:28px">🔊 再聽一次</button></div>
+  </div>
+</section>
+</div>
+
+<!-- ================= 4 機會卡／命運卡 ================= -->
+<div class="frame" data-w="1180" data-h="820" id="f4">
+<section class="scr" id="s4" style="width:1180px;height:820px">
+  <header class="topbar wood" style="height:80px">
+    <a class="btn" href="../../index.html" style="min-height:60px;padding:0 20px;font-size:22px">🏠 首頁</a>
+    <h1 style="font-size:38px">翻到卡片了！</h1>
+  </header>
+  <!-- 牌堆（卡背） -->
+  <svg class="abs" style="left:30px;top:106px;transform:rotate(-5deg)" width="590" height="690" viewBox="0 0 200 280" aria-hidden="true"><use href="#back-chance" width="200" height="280"/></svg>
+  <svg class="abs" style="left:640px;top:104px;transform:rotate(6deg)" width="470" height="600" viewBox="0 0 200 280" preserveAspectRatio="none" aria-hidden="true"><use href="#back-fate" width="200" height="280"/></svg>
+  <svg class="abs" style="left:1048px;top:640px" width="104" height="146" viewBox="0 0 200 280" aria-label="命運牌背"><use href="#back-fate" width="200" height="280"/></svg>
+  <svg class="abs" style="left:944px;top:640px;transform:rotate(-8deg)" width="104" height="146" viewBox="0 0 200 280" aria-label="機會牌背"><use href="#back-chance" width="200" height="280"/></svg>
+  <!-- 機會卡 -->
+  <div class="card" style="left:46px;top:96px;width:570px;height:700px;background:#FFF3D6;border-color:#8A5A00;transform:rotate(-1.5deg)">
+    <div style="height:84px;background:var(--gold);display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:6px solid #8A5A00">
+      <svg width="62" height="62" viewBox="0 0 120 120"><use href="#t-chance" width="120" height="120"/></svg>
+      <span style="font-size:44px;font-weight:900">機會卡</span>
+      <span style="margin-left:auto;font-size:20px;font-weight:700">♦ 好運來了</span>
+    </div>
+    <svg style="margin:12px auto 0" width="526" height="236" viewBox="0 0 526 236">
+      <rect width="526" height="236" rx="18" fill="#CFE8B8"/>
+      <path d="M0 40 Q80 20 120 60 T200 40" fill="none" stroke="none"/>
+      <use href="#tree" x="10" y="10" width="62" height="78"/><use href="#tree" x="450" y="8" width="64" height="80"/><use href="#tree" x="396" y="110" width="50" height="62" opacity=".9"/>
+      <!-- 分岔路 -->
+      <path d="M263 236 L263 168 Q263 150 235 134 Q170 100 120 88" fill="none" stroke="#A9784B" stroke-width="22" stroke-linecap="round"/>
+      <path d="M263 236 L263 168 Q263 150 235 134 Q170 100 120 88" fill="none" stroke="#E9CD9B" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 18"/>
+      <path d="M263 236 L263 160 Q270 130 310 112 Q380 84 430 96" fill="none" stroke="#A9784B" stroke-width="46" stroke-linecap="round"/>
+      <path d="M263 236 L263 160 Q270 130 310 112 Q380 84 430 96" fill="none" stroke="#E9CD9B" stroke-width="36" stroke-linecap="round"/>
+      <svg x="64" y="34" width="70" height="70" viewBox="0 0 120 120"><use href="#t-game" width="120" height="120"/></svg>
+      <g transform="translate(330 70)"><rect x="0" y="0" width="110" height="46" rx="12" fill="#FFF3D6" stroke="#5A3E22" stroke-width="3"/><text x="55" y="33" text-anchor="middle" font-size="30" font-weight="900" fill="#26301F" font-family="Noto Sans TC">＋２格</text></g>
+      <svg x="232" y="150" width="62" height="68" viewBox="0 0 120 130"><use href="#hog-hope" width="120" height="130"/></svg>
+    </svg>
+    <p class="bp" style="font-size:36px;text-align:center;padding:10px 24px 0;min-height:104px">發現一條小路！請選一條路。</p>
+    <div style="display:grid;gap:14px;padding:6px 24px 0">
+      <div class="cbtn bp" style="min-height:84px;font-size:32px;background:var(--orange)">走小路，玩遊戲</div>
+      <div class="cbtn bp" style="min-height:84px;font-size:32px;background:#FFE08A">走大路，前進兩格</div>
+    </div>
+  </div>
+  <!-- 命運卡 -->
+  <div class="card" style="left:664px;top:104px;width:440px;height:560px;background:#F1E8FA;border-color:#3B1F66;transform:rotate(2deg)">
+    <div style="height:70px;background:var(--purple);display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:6px solid #3B1F66;color:#fff">
+      <svg width="52" height="52" viewBox="0 0 120 120"><use href="#t-fate" width="120" height="120"/></svg>
+      <span style="font-size:36px;font-weight:900">命運卡</span>
+    </div>
+    <svg style="margin:10px auto 0" width="396" height="170" viewBox="0 0 396 170">
+      <rect width="396" height="170" rx="16" fill="#8FA2B8"/>
+      <g fill="#5E6F85"><ellipse cx="90" cy="34" rx="70" ry="26"/><ellipse cx="170" cy="26" rx="62" ry="24"/><ellipse cx="290" cy="34" rx="78" ry="28"/></g>
+      <g stroke="#DCEBFA" stroke-width="4" stroke-linecap="round"><path d="M40 66 l-10 28 M84 70 l-10 28 M130 64 l-10 28 M180 72 l-10 28 M230 64 l-10 28 M276 70 l-10 28 M322 64 l-10 28 M360 72 l-10 28 M60 108 l-10 24 M110 112 l-10 24 M200 110 l-10 24 M300 112 l-10 24 M345 108 l-10 24"/></g>
+      <ellipse cx="170" cy="158" rx="60" ry="8" fill="#6E86A3"/>
+      <svg x="118" y="58" width="104" height="112" viewBox="0 0 120 130"><use href="#hog-worry" width="120" height="130"/></svg>
+      <svg x="288" y="86" width="84" height="84" viewBox="0 0 80 100" aria-label="樹洞"><use href="#tree" width="80" height="100"/><ellipse cx="40" cy="82" rx="9" ry="12" fill="#3B2410"/></svg>
+    </svg>
+    <p class="bp" style="font-size:28px;text-align:center;padding:8px 20px 0;min-height:82px">下雨！快找地方躲雨。</p>
+    <div style="display:grid;gap:12px;padding:4px 20px 0">
+      <div class="cbtn bp" style="min-height:68px;font-size:26px;background:#E4D6F6;border-color:#3B1F66">躲進樹洞休息</div>
+      <div class="cbtn bp" style="min-height:68px;font-size:26px;background:#E4D6F6;border-color:#3B1F66">撐傘前進一格</div>
+    </div>
+  </div>
+  <div class="abs" style="left:664px;top:720px;width:300px;font-size:20px;font-weight:700;color:#3B2410;background:rgba(255,243,214,.9);border-radius:12px;padding:6px 12px;text-align:center">牌堆：金色＝機會　紫色＝命運</div>
+</section>
+</div>
+
+<!-- ================= 5 小遊戲 ================= -->
+<div class="frame" data-w="1180" data-h="820" id="f5">
+<section class="scr" id="s5" style="width:1180px;height:820px">
+  <svg id="gamesvg" class="abs" style="left:0;top:0" width="1180" height="820" viewBox="0 0 1180 820"></svg>
+  <div class="abs" style="left:20px;top:12px;font-size:22px;font-weight:700;background:var(--cream);border:3px solid var(--line);border-radius:12px;padding:3px 14px">小遊戲：只是好玩，不影響成績</div>
+  <!-- 倒數條 -->
+  <div class="abs" style="left:20px;top:54px;width:690px;height:46px;background:#FFF3D6;border:4px solid var(--line);border-radius:23px;overflow:hidden">
+    <div style="width:77%;height:100%;background:var(--orange)"></div>
+    <div class="abs" style="left:0;top:0;width:100%;height:100%;display:flex;align-items:center;padding-left:18px;font-size:28px;font-weight:900;color:var(--ink)">⏱ 剩 23 秒</div>
+  </div>
+  <div class="sticker abs" style="right:20px;top:20px;width:430px;height:84px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:22px;padding:0 20px">
+    <svg width="54" height="54" viewBox="0 0 100 104"><use href="#bug-dizzy" width="100" height="104"/></svg>
+    <span style="font-size:42px;font-weight:900">打掉 7 隻</span>
+  </div>
+</section>
+</div>
+
+<!-- ================= 6 結算 ================= -->
+<div class="frame" data-w="1180" data-h="820" id="f6">
+<section class="scr" id="s6" style="width:1180px;height:820px">
+  <header class="topbar wood" style="height:80px"><h1 style="font-size:42px">森林修復完成！</h1></header>
+  <div class="sticker abs" style="left:40px;top:98px;width:1100px;height:92px;display:flex;align-items:center;justify-content:center"><p class="bp" style="font-size:46px">森林變綠！你拿到三個印章。</p></div>
+  <!-- 枯→綠 -->
+  <svg class="abs" style="left:40px;top:208px" width="720" height="350" viewBox="0 0 720 350">
+    <defs><clipPath id="cp6"><rect width="720" height="350" rx="26"/></clipPath></defs>
+    <g clip-path="url(#cp6)">
+      <rect width="360" height="350" fill="#CDBF9F"/><rect x="360" width="360" height="350" fill="#A9DC8E"/>
+      <rect y="250" width="360" height="100" fill="#A89878"/><rect x="360" y="250" width="360" height="100" fill="#5FB36A"/>
+      <g opacity=".9"><use href="#deadtree" x="18" y="110" width="104" height="130"/><use href="#deadtree" x="130" y="150" width="90" height="112"/><use href="#deadtree" x="236" y="104" width="108" height="135"/></g>
+      <path d="M40 300 L90 296 M170 316 L230 310" stroke="#8C7B5C" stroke-width="5" stroke-linecap="round"/>
+      <g><use href="#tree" x="380" y="104" width="108" height="135"/><use href="#tree" x="496" y="150" width="92" height="115"/><use href="#tree" x="600" y="100" width="108" height="135"/></g>
+      <g fill="#F2B632"><circle cx="420" cy="300" r="7"/><circle cx="540" cy="318" r="7"/><circle cx="650" cy="300" r="7"/></g><g fill="#F4A6C3"><circle cx="470" cy="312" r="7"/><circle cx="590" cy="304" r="7"/></g>
+    </g>
+    <rect x="3" y="3" width="714" height="344" rx="24" fill="none" stroke="#5A3E22" stroke-width="6"/>
+    <path d="M360 0 V350" stroke="#5A3E22" stroke-width="5" stroke-dasharray="14 10"/>
+    <rect x="22" y="18" width="104" height="44" rx="22" fill="#FFF3D6" stroke="#5A3E22" stroke-width="3"/><text x="74" y="49" text-anchor="middle" font-size="26" font-weight="900" fill="#26301F" font-family="Noto Sans TC">之前</text>
+    <rect x="594" y="18" width="104" height="44" rx="22" fill="#FFF3D6" stroke="#5A3E22" stroke-width="3"/><text x="646" y="49" text-anchor="middle" font-size="26" font-weight="900" fill="#26301F" font-family="Noto Sans TC">現在</text>
+    <circle cx="360" cy="175" r="40" fill="#1F5F8B" stroke="#FFF3D6" stroke-width="5"/><path d="M342 175 H378 M366 160 L380 175 L366 190" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <!-- 主角＋戰利品 -->
+  <div class="sticker abs" style="left:780px;top:208px;width:360px;height:350px;background:#E6F3D2;display:flex;flex-direction:column;align-items:center">
+    <svg style="margin-top:8px" width="224" height="242" viewBox="0 0 120 130"><use href="#hog-happy" width="120" height="130"/><use href="#leafhat" width="120" height="130"/></svg>
+    <div style="margin-top:4px;display:flex;align-items:center;gap:10px;background:var(--gold);border:4px solid #8A5A00;border-radius:20px;padding:4px 16px;font-size:24px;font-weight:900"><svg width="40" height="40" viewBox="0 0 120 130"><use href="#leafhat" width="120" height="130"/></svg>戰利品：樹葉帽</div>
+    <svg class="abs" style="left:14px;top:12px" width="64" height="64" viewBox="0 0 120 120"><use href="#starp" fill="#F2B632" stroke="#8A5A00" stroke-width="2" transform="translate(-40 -10) scale(2)"/></svg>
+  </div>
+  <!-- 印章 -->
+  <div class="abs" style="left:40px;top:574px;width:1100px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+    <div class="sticker" style="display:flex;align-items:center;gap:12px;padding:8px 14px;height:104px"><svg width="70" height="77" viewBox="0 0 100 110"><use href="#m-key" width="100" height="110"/></svg><b style="font-size:24px;line-height:1.2">密碼<br>小達人</b></div>
+    <div class="sticker" style="display:flex;align-items:center;gap:12px;padding:8px 14px;height:104px"><svg width="70" height="77" viewBox="0 0 100 110"><use href="#m-shield" width="100" height="110"/></svg><b style="font-size:24px;line-height:1.2">個資<br>守門員</b></div>
+    <div class="sticker" style="display:flex;align-items:center;gap:12px;padding:8px 14px;height:104px"><svg width="70" height="77" viewBox="0 0 100 110"><use href="#m-eye" width="100" height="110"/></svg><b style="font-size:24px;line-height:1.2">護眼<br>小專家</b></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;height:104px;border:4px dashed #FFF3D6;border-radius:24px;background:rgba(0,0,0,.12)"><svg width="70" height="77" viewBox="0 0 100 110"><circle cx="50" cy="46" r="36" fill="none" stroke="#FFF3D6" stroke-width="5" stroke-dasharray="9 7"/><text x="50" y="62" text-anchor="middle" font-size="44" font-weight="900" fill="#FFF3D6" font-family="Noto Sans TC">?</text></svg><b style="font-size:22px;line-height:1.25;color:#FFF8E6">再玩一次<br>去拿</b></div>
+  </div>
+  <!-- 按鈕 -->
+  <div class="abs" style="left:40px;top:704px;width:1100px;display:flex;gap:24px;justify-content:center">
+    <button class="btn gold" style="min-height:76px;font-size:30px;padding:0 40px">🖨 列印證書</button>
+    <button class="btn" style="min-height:76px;font-size:30px;padding:0 40px">↻ 再玩一次</button>
+    <a class="btn ghost" href="../../index.html" style="min-height:76px;font-size:30px;padding:0 40px">🏠 首頁</a>
+  </div>
+</section>
+</div>
+
+</main>
+
+<script>
+(function(){
+  /* ---------- 分頁與縮放 ---------- */
+  var tabs=document.querySelectorAll('#tabs button');
+  var frames=document.querySelectorAll('.frame');
+  function fit(){
+    var f=document.querySelector('.frame.on'); if(!f) return;
+    var w=+f.dataset.w,h=+f.dataset.h;
+    var s=Math.min((window.innerWidth-24)/w,(window.innerHeight-56-24)/h);
+    f.style.width=(w*s)+'px'; f.style.height=(h*s)+'px';
+    f.firstElementChild.style.transform='scale('+s+')';
+  }
+  function show(n){
+    frames.forEach(function(f){f.classList.toggle('on',f.id==='f'+n)});
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.t===String(n))});
+    fit();
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+  window.addEventListener('resize',fit);
+  document.querySelectorAll('.seg span').forEach(function(sp){sp.addEventListener('click',function(){
+    sp.parentNode.querySelectorAll('span').forEach(function(x){x.classList.remove('on')}); sp.classList.add('on');});});
+
+  /* ---------- 畫面 1：地圖 ---------- */
+  var P=[
+    ['start',90,275,'起點','b'],['chance',230,215,'機會','b'],['stop',380,275,'必停 1 密碼','b',1],
+    ['game',530,215,'小遊戲','b'],['stop',690,285,'必停 2 個資','t',2],['fate',790,440,'命運','b'],
+    ['stop',625,505,'必停 3 護眼','b',3],['chance',465,440,'機會','b'],['stop',320,520,'必停 4 怪訊息','b',4],
+    ['fate',180,615,'命運','b'],['end',340,725,'終點 回顧站','b']
+  ];
+  var SZ={stop:150,chance:100,fate:100,game:100,start:100,end:110};
+  function wlen(t){var n=0;for(var i=0;i<t.length;i++){n+=/[\x00-\x7f]/.test(t[i])?12:22}return n+30}
+  function pathD(a){
+    var d='M'+a[0][1]+' '+a[0][2];
+    for(var i=1;i<a.length-1;i++){
+      var mx=(a[i][1]+a[i+1][1])/2,my=(a[i][2]+a[i+1][2])/2;
+      d+=' Q'+a[i][1]+' '+a[i][2]+' '+mx+' '+my;
+    }
+    var l=a[a.length-1];
+    return d+' L'+l[1]+' '+l[2];
+  }
+  var m='';
+  m+='<rect x="14" y="98" width="846" height="708" rx="30" fill="#5C9F5E" stroke="#6B4524" stroke-width="12"/>';
+  m+='<rect x="26" y="110" width="822" height="684" rx="22" fill="none" stroke="#7FBA7C" stroke-width="3" stroke-dasharray="4 12"/>';
+  m+='<g fill="#6DB56E"><circle cx="120" cy="150" r="46"/><circle cx="560" cy="380" r="60"/><circle cx="760" cy="640" r="52"/><circle cx="90" cy="470" r="40"/><circle cx="480" cy="640" r="44"/></g>';
+  var trees=[[34,106,66],[190,108,60],[300,112,58],[420,106,60],[700,100,64],[790,150,56],[236,330,52],[40,380,62],[560,318,54],[775,560,64],[545,600,60],[50,540,54],[790,700,56],[455,700,56],[110,700,60],[640,640,50]];
+  trees.forEach(function(t){m+='<use href="#tree" x="'+t[0]+'" y="'+t[1]+'" width="'+t[2]+'" height="'+(t[2]*1.25)+'"/>'});
+  var d=pathD(P);
+  m+='<path d="'+d+'" fill="none" stroke="#7A4E2A" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>';
+  m+='<path d="'+d+'" fill="none" stroke="#D9B382" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>';
+  m+='<path d="'+pathD(P.slice(0,4))+'" fill="none" stroke="#F3E3B8" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>';
+  m+='<path d="'+d+'" fill="none" stroke="#FFF3D6" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 16" opacity=".9"/>';
+  P.forEach(function(p,i){
+    var t=p[0],x=p[1],y=p[2],sz=SZ[t],hx=x-sz/2,hy=y-sz/2;
+    if(i===4){
+      m+='<circle class="pulse" cx="'+x+'" cy="'+y+'" r="'+(sz/2+16)+'" fill="none" stroke="#F2B632" stroke-width="7" stroke-dasharray="14 10"/>';
+    }
+    m+='<use href="#t-'+t+'" x="'+hx+'" y="'+hy+'" width="'+sz+'" height="'+sz+'"/>';
+    if(p[5]){
+      m+='<circle cx="'+(hx+sz-22)+'" cy="'+(hy+20)+'" r="20" fill="#1F5F8B" stroke="#FFF3D6" stroke-width="4"/>';
+      m+='<text x="'+(hx+sz-22)+'" y="'+(hy+29)+'" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Noto Sans TC">'+p[5]+'</text>';
+    }
+    if(i<3){
+      var cx=hx+sz-14,cy=hy+sz-14;
+      m+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="#237A41" stroke="#FFF3D6" stroke-width="4"/>';
+      m+='<path d="M'+(cx-8)+' '+cy+' L'+(cx-2)+' '+(cy+7)+' L'+(cx+9)+' '+(cy-7)+'" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    var w=wlen(p[3]),ly=p[4]==='t'?hy-30:hy+sz+2;
+    if(t==='stop'&&p[4]==='b') ly=hy+sz-6;
+    m+='<rect x="'+(x-w/2)+'" y="'+ly+'" width="'+w+'" height="32" rx="14" fill="#FFF3D6" stroke="#5A3E22" stroke-width="3"/>';
+    m+='<text x="'+x+'" y="'+(ly+23)+'" text-anchor="middle" font-size="21" font-weight="900" fill="#26301F" font-family="Noto Sans TC">'+p[3]+'</text>';
+  });
+  /* 主角站在 P3（必停 2 前一格）*/
+  m+='<g class="bob"><ellipse cx="530" cy="224" rx="30" ry="7" fill="#000" opacity=".25"/><svg x="480" y="110" width="100" height="108" viewBox="0 0 120 130"><use href="#hog-hope" width="120" height="130"/></svg></g>';
+  m+='<g transform="translate(540 120)"><rect x="46" y="-4" width="78" height="30" rx="14" fill="#F2B632" stroke="#8A5A00" stroke-width="3"/><text x="85" y="18" text-anchor="middle" font-size="19" font-weight="900" fill="#26301F" font-family="Noto Sans TC">我在這！</text></g>';
+  document.getElementById('mapsvg').innerHTML=m;
+
+  /* ---------- 畫面 5：打病毒蟲 ---------- */
+  var g='';
+  g+='<g opacity=".9"><use href="#tree" x="-20" y="90" width="120" height="150"/><use href="#tree" x="1090" y="100" width="120" height="150"/><use href="#tree" x="500" y="96" width="90" height="112" opacity=".7"/></g>';
+  var rows=[[40,190],[450,190],[860,190],[245,380],[655,380],[40,570],[450,570],[860,570]];
+  var bugs={0:'bug',1:'bug',4:'bug',5:'bug',6:'bug',3:'hit',7:'folder'};
+  rows.forEach(function(r,i){
+    var bx=r[0],by=r[1],cx=bx+140,k=bugs[i];
+    if(k==='bug'){g+='<g class="bob" style="animation-delay:'+(i*0.3)+'s"><svg x="'+(cx-62)+'" y="'+(by-58)+'" width="124" height="129" viewBox="0 0 100 104"><use href="#bug" width="100" height="104"/></svg></g>';}
+    if(k==='folder'){g+='<svg x="'+(cx-62)+'" y="'+(by-50)+'" width="124" height="112" viewBox="0 0 100 90"><use href="#folder" width="100" height="90"/></svg>';}
+    if(k==='hit'){g+='<svg x="'+(cx-62)+'" y="'+(by-58)+'" width="124" height="129" viewBox="0 0 100 104"><use href="#bug-dizzy" width="100" height="104"/></svg>';}
+    g+='<use href="#bush" x="'+bx+'" y="'+by+'" width="280" height="140"/>';
+    if(k==='folder'){
+      g+='<g transform="translate('+(cx-84)+' '+(by+88)+')"><rect width="168" height="40" rx="18" fill="#FFF3D6" stroke="#173F63" stroke-width="3.5"/><text x="84" y="28" text-anchor="middle" font-size="22" font-weight="900" fill="#173F63" font-family="Noto Sans TC">好檔案，別打！</text></g>';
+    }
+  });
+  /* 命中效果：泡泡＋噗 */
+  g+='<circle cx="385" cy="332" r="84" fill="url(#gBub)" stroke="#4E9AD0" stroke-width="5"/><ellipse cx="350" cy="292" rx="22" ry="11" fill="#fff" opacity=".8" transform="rotate(-35 350 292)"/>';
+  g+='<svg x="333" y="284" width="104" height="108" viewBox="0 0 100 104"><use href="#bug-dizzy" width="100" height="104"/></svg>';
+  g+='<g transform="translate(470 252)"><polygon points="0,-8 22,-34 30,-12 60,-30 54,2 86,6 56,26 70,56 38,40 20,66 12,34 -18,44 -4,18 -32,6" fill="#F2B632" stroke="#8A5A00" stroke-width="4" stroke-linejoin="round"/><text x="28" y="24" text-anchor="middle" font-size="36" font-weight="900" fill="#26301F" font-family="Noto Sans TC">噗！</text></g>';
+  g+='<g fill="#fff" stroke="#4E9AD0" stroke-width="3"><circle cx="300" cy="250" r="9"/><circle cx="480" cy="372" r="7"/><circle cx="296" cy="400" r="6"/></g>';
+  /* 彈弓 */
+  g+='<path d="M590 806 L590 742" stroke="#4A2E16" stroke-width="22" stroke-linecap="round"/><path d="M590 742 L554 700 M590 742 L626 700" stroke="#4A2E16" stroke-width="18" stroke-linecap="round"/>';
+  g+='<path d="M590 806 L590 742" stroke="#A9774A" stroke-width="10" stroke-linecap="round"/><path d="M590 742 L554 700 M590 742 L626 700" stroke="#A9774A" stroke-width="8" stroke-linecap="round"/>';
+  g+='<path d="M554 700 Q590 748 626 700" fill="none" stroke="#C23B22" stroke-width="6" stroke-linecap="round"/>';
+  g+='<circle cx="590" cy="736" r="24" fill="url(#gBub)" stroke="#4E9AD0" stroke-width="4"/><ellipse cx="582" cy="728" rx="8" ry="4" fill="#fff" opacity=".9"/>';
+  g+='<path d="M570 696 Q470 520 400 410" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 16"/>';
+  g+='<rect x="700" y="752" width="460" height="48" rx="16" fill="#FFF3D6" stroke="#5A3E22" stroke-width="3"/><text x="930" y="785" text-anchor="middle" font-size="26" font-weight="700" fill="#26301F" font-family="Noto Sans TC">點病毒蟲，泡泡就會飛過去</text>';
+  document.getElementById('gamesvg').innerHTML=g;
+
+  fit();
+})();
+</script>
+</body>
+</html>
